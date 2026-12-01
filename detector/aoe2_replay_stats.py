@@ -246,7 +246,10 @@ def players_from_header(h):
 def apm_stats(evs, game_ms):
     clicks = [e for e in evs if e["type"] not in NOT_PLAYER]
     eff, last = 0, None
+    moved = {e["t"] for e in clicks if e["type"] in ("MOVE", "ORDER", "PATROL", "DE_ATTACK_MOVE", "ADD_WAYPOINT", "GROUP_MULTI_WAYPOINTS")}
     for e in clicks:
+        if e["type"] == "FORMATION" and e["t"] in moved:
+            continue                     # sent by the game with a group move, not a click: counts for APM only (audit, 30 Nov)
         key = (e["type"], tuple(e.get("object_ids") or ()), e.get("target_id"),
                round(e.get("x") or 0), round(e.get("y") or 0), e.get("unit_id"), e.get("technology_id"))
         if last and key == last[0] and e["t"] - last[1] < 500:
@@ -304,6 +307,8 @@ def tc_idle(evs, age_clicks, game_ms, age_done=None, start_ids=None):
         if t > b:
             windows[tc].append((b, t))
         busy[tc] = max(b, t) + dur
+        return max(b, t)
+    vil_jobs = []                  # (tc, start ms) of every villager the model has the TC train
     for e in evs:
         oids = [o for o in (e.get("object_ids") or []) if not (o in deleted and deleted[o] <= e["t"])]
         if not oids:
@@ -311,7 +316,7 @@ def tc_idle(evs, age_clicks, game_ms, age_done=None, start_ids=None):
         if e["type"] in ("DE_QUEUE", "QUEUE", "MULTIQUEUE") and e.get("unit_id") in VILLAGERS:
             for _ in range(max(e.get("amount") or 1, 0)):
                 tc = min(oids, key=lambda o: busy.get(o, 0))
-                add_job(tc, e["t"], vil_ms)
+                vil_jobs.append((tc, add_job(tc, e["t"], vil_ms)))
         elif e["type"] == "RESEARCH" and e.get("technology_id") in TC_TECHS:
             tid = e["technology_id"]
             dur = time_of("techs", tid, 25) * 1000
@@ -320,6 +325,16 @@ def tc_idle(evs, age_clicks, game_ms, age_done=None, start_ids=None):
                     continue       # refused, cancelled or repeat age-up clicks: not research time
                 if age_done and age_done.get(tid) is not None and age_done[tid] > e["t"]:
                     dur = min(dur, age_done[tid] - e["t"])   # faster age-ups (Malay) end when the game says so
+                    # The game says when the age was reached, so the research really started at reached - research time,
+                    # and a TC only researches once its queue is empty. Villagers the model still had queued past that
+                    # moment were never trained (refused for food / housing, or cancelled): drop them, so their time
+                    # doesn't hide idle time in the next age (audit, 30 Nov; same rule as bo_detail's build comparison).
+                    tc, start = oids[0], age_done[tid] - dur
+                    if busy.get(tc, 0) > start + 1000:
+                        vil_jobs[:] = [j for j in vil_jobs if not (j[0] == tc and j[1] >= start - vil_ms + 1000)]
+                        busy[tc] = start
+                    add_job(tc, start, dur)
+                    continue
             add_job(oids[0], e["t"], dur)
     if not busy:
         return None
@@ -365,6 +380,9 @@ def tc_idle(evs, age_clicks, game_ms, age_done=None, start_ids=None):
         "tcs": len(busy),
         "first_tc": mmss(on[order[0]]),            # when the player first had a TC (0:00 unless Nomad)
         "no_tc_s": round(no_tc / 1000),            # time with no TC at all (not counted as idle)
+        # villagers the TC model actually trains: started before the game ended / the TC was deleted, and not dropped
+        # at an age-up (queue clicks the game refused or that were cancelled don't count)
+        "vils_made": sum(1 for tc, st in vil_jobs if st < min(deleted.get(tc, end_at), end_at)),
     }
 
 def opening(evs, age_clicks):
@@ -497,7 +515,7 @@ def player_report(num, info, evs, game_ms, sync, age_done=None, start_age=0, sta
             "first_reading": banked[0][1],   # standard start = 700 (200F/200W/100G/200S)
         }
 
-    return {
+    rep = {
         **info,
         "apm": apm, "eapm": eapm, "commands": n_cmds, "eapm_by_age": eapm_by_age,
         "_reached": {AGE_TECHS[k]: v for k, v in reached.items()},
@@ -507,7 +525,7 @@ def player_report(num, info, evs, game_ms, sync, age_done=None, start_age=0, sta
                  for k, v in sorted(age_clicks.items())
                  if k in age_done or v + time_of("techs", k, 130) * 1000 <= game_ms + 5000},
         "opening": opening(evs, age_clicks),
-        "villagers": sum(units[u] for u in VILLAGERS),
+        "villagers_queued": sum(units[u] for u in VILLAGERS),
         "units": {unit_name(u): n for u, n in units.most_common() if u not in VILLAGERS},
         "techs": [f"{mmss(t)} {tech_name(tid)}" for t, tid in techs],
         "buildings": {bld_name(b): n for b, n in blds.most_common()},
@@ -520,6 +538,10 @@ def player_report(num, info, evs, game_ms, sync, age_done=None, start_age=0, sta
         "build_order": [f"{mmss(t)} " + (s if s else unit_name(k[1]) + (f" x{n}" if n > 1 else ""))
                         for t, s, k, n in sorted(build_order, key=lambda r: r[0])[:40]],   # 40 = what the board holds (was 25, cut off mid-game; Jacob 18 Oct)
     }
+    tci = rep.get("tc_idle_estimate") or {}
+    # villagers trained: the TC model's count when it has one (queue clicks overcount: refused or cancelled ones)
+    rep["villagers"] = tci["vils_made"] if tci.get("vils_made") is not None else rep["villagers_queued"]
+    return rep
 
 def _chat_line(t, m, players):
     """Chat is stored as JSON; turn it into 'name: message'."""
@@ -607,6 +629,49 @@ def tc_douches(header, by_player, players, reached):
             out[n] = found
     return out
 
+# ---------------------------------------------------------------- team position (flank / pocket)
+# Not stored by the game, so worked out from where each player starts (Jacob, 25 Nov). Start = the starting TC,
+# or the middle of the starting units when there is none (Nomad). Teammates are sorted by angle around the map
+# centre; the two at the ends of the team's arc (beside the biggest gap, where the enemy sits) are flanks, the
+# rest pockets. Only for teams of 3+ (a 2v2 has no pocket).
+def start_points(header):
+    """player number -> (x, y) start point."""
+    out = {}
+    for p in header.get("players") or []:
+        objs = p.get("objects") or []
+        tc = [o.get("position") or {} for o in objs if o.get("object_id") in TC_TYPES]
+        pts = tc[:1] or [o.get("position") or {} for o in objs]
+        pts = [(q.get("x"), q.get("y")) for q in pts if q.get("x") is not None and q.get("y") is not None]
+        if pts:
+            out[p.get("number")] = (sum(x for x, _ in pts) / len(pts), sum(y for _, y in pts) / len(pts))
+    return out
+
+def team_positions(header, players):
+    """player number -> "Flank" / "Pocket" (teams of 3+ only)."""
+    import math
+    pts = start_points(header)
+    if not pts:
+        return {}, pts
+    dim = (header.get("map") or {}).get("dimension") if isinstance(header.get("map"), dict) else None
+    cx = cy = dim / 2 if dim else None
+    if cx is None:
+        cx = sum(x for x, _ in pts.values()) / len(pts); cy = sum(y for _, y in pts.values()) / len(pts)
+    teams = defaultdict(list)
+    for n, info in players.items():
+        if n in pts:
+            teams[info["team"]].append(n)
+    out = {}
+    for tm, ns in teams.items():
+        if len(ns) < 3 or len(ns) != sum(1 for i in players.values() if i["team"] == tm):
+            continue
+        ang = sorted((math.atan2(pts[n][1] - cy, pts[n][0] - cx), n) for n in ns)
+        gaps = [((ang[(i + 1) % len(ang)][0] - ang[i][0]) % (2 * math.pi), i) for i in range(len(ang))]
+        _, i = max(gaps)
+        ends = {ang[i][1], ang[(i + 1) % len(ang)][1]}
+        for _, n in ang:
+            out[n] = "Flank" if n in ends else "Pocket"
+    return out, pts
+
 def analyse(raw):
     header, events, chat, sync, game_ms = read_events(raw)
     players = players_from_header(header)
@@ -636,7 +701,14 @@ def analyse(raw):
         dch = tc_douches(header, by_player, players, reached)
     except Exception:  # noqa: BLE001 - never lose the other stats over this
         dch = {}
+    try:
+        tpos, spts = team_positions(header, players)
+    except Exception:  # noqa: BLE001
+        tpos, spts = {}, {}
     for r in reports:
+        r["position"] = tpos.get(r["number"])
+        if r["number"] in spts:
+            r["start_xy"] = [round(v) for v in spts[r["number"]]]
         r["tc_douche"] = dch.get(r["number"], [])
         if r["tc_douche"]:   # shown as the opening, like Scouts / Archers (Jacob, 19 Nov)
             r["opening"] = f'{r["tc_douche"][0]["age"]} Age TC Douche'

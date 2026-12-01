@@ -19,6 +19,11 @@ try:
 except Exception as e:  # noqa: BLE001
     ED = None
     log("eAPM detail not available:", e)
+try:
+    import bo_detail as BD
+except Exception as e:  # noqa: BLE001
+    BD = None
+    log("build detail not available:", e)
 
 AGES = {101: "Feudal", 102: "Castle", 103: "Imperial"}
 ECO = {22, 213, 249, 14, 13, 12, 202, 203, 221, 55, 278, 279, 182, 8, 280}  # loom, wheelbarrow, hand cart, farm/wood/mining/town ups
@@ -181,6 +186,14 @@ def parse_replay(path):
                     p["detail"] = det[p["profileId"]]
         except Exception as e:  # noqa: BLE001
             log(f"  eAPM detail failed: {e}")
+    if BD is not None:
+        try:   # build comparison: villagers per resource, farms, army, building idle, eco upgrades per age (26 Nov)
+            bo = BD.detail(path, {p["profileId"]: p.get("ages") or {} for p in num.values()})
+            for p in num.values():
+                if p["profileId"] in bo:
+                    p["bo"] = bo[p["profileId"]]
+        except Exception as e:  # noqa: BLE001
+            log(f"  build detail failed: {e}")
     return {
         "guid": de.get("guid"), "started": de.get("timestamp"), "map": map_name, "rated": de.get("rated"),
         # built-in map by the lobby's map type number (29 = Arena); rms_filename can be stale from an earlier custom pick
@@ -224,7 +237,9 @@ def helper_stats(path, num):
             "ages": {a: str(d.get("done_est") or "").lstrip("~") or None for a, d in (r.get("ages") or {}).items()},
             "agesClicked": {a: d.get("clicked") for a, d in (r.get("ages") or {}).items()},
             "agesDone": {a: d.get("done_est") for a, d in (r.get("ages") or {}).items()},
-            "vils": r.get("villagers", 0), "military": sum(units.values()),
+            "vils": r.get("villagers", 0),
+            # army queued: fishing ships, trade carts and trade cogs are economy, not military (audit, 30 Nov)
+            "military": sum(n for k, n in units.items() if k not in {S.unit_name(u) for u in S.ECO_UNITS - S.VILLAGERS}),
             "units": dict(units, **({"Villager": r.get("villagers")} if r.get("villagers") else {})),
             "techs": [_split(x) for x in r.get("techs") or []],
             "build": [_split(x) for x in r.get("build_order") or []],
@@ -233,6 +248,7 @@ def helper_stats(path, num):
             "floatAvg": bank.get("avg_total"), "floatPeak": bank.get("peak"),
             "spent": r.get("spent_estimate"), "resigned": r.get("resigned_at") or p["resigned"],
             "result": r.get("result"),
+            "pos": r.get("position"), "xy": r.get("start_xy"),   # Flank / Pocket from start positions (25 Nov)
         })
         if r.get("tc_douche"):   # deleted own TC in Dark/Feudal and built one near an enemy TC
             p["douche"] = [{k: d[k] for k in ("deleted", "age", "built", "dist", "in_range", "target")} for d in r["tc_douche"]]
@@ -267,7 +283,7 @@ def merge(summary, stats):
             s = by_pid.get(p["profileId"])
             if s:
                 p["stats"] = {k: s[k] for k in ("apm", "eapm", "opening", "ages", "agesClicked", "agesDone", "build", "techs", "eco", "units",
-                                                "vils", "military", "walls", "resigned", "tcIdle", "floatAvg", "floatPeak", "spent", "detail", "douche") if k in s}
+                                                "vils", "military", "walls", "resigned", "tcIdle", "floatAvg", "floatPeak", "spent", "detail", "douche", "pos", "xy", "bo") if k in s}
                 p["civ"] = p.get("civ") or s["civ"]
                 if s.get("color") is not None:
                     p["color"] = s["color"]     # colour actually played, from the replay

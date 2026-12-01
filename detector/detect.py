@@ -317,15 +317,18 @@ def headline(st):
     idle, det = st.get("tcIdle") or {}, st.get("detail") or {}
     return {k: v for k, v in {
         "eapm": st.get("eapm"), "apm": st.get("apm"), "opening": st.get("opening"),
+        "pos": st.get("pos"),   # Flank / Pocket, from start positions (25 Nov)
         "feudal": ages.get("Feudal"), "castle": ages.get("Castle"), "imp": ages.get("Imperial"),
         "vils": st.get("vils"), "mil": st.get("military"),
         "tcIdle": sum((st.get("tcIdle") or {}).values()) if st.get("tcIdle") else None,
         # TC idle from the start until Castle Age is clicked (Dark Age + Feudal Age idle)
         "idleC": (idle.get("dark") or 0) + (idle.get("feudal") or 0) if idle and ("dark" in idle or "feudal" in idle) else None,
-        "peak": det.get("eapmPeak"), "milPct": det.get("focusMilPct"), "ecoPct": det.get("focusEcoPct"),
+        "peak": det.get("eapmPeak"), "peak3": det.get("eapmPeak3"),
+        "apmPk": det.get("apmPeak"), "apmPk3": det.get("apmPeak3"), "milPct": det.get("focusMilPct"), "ecoPct": det.get("focusEcoPct"),
         "flt": st.get("floatAvg"), "fltPk": st.get("floatPeak"),
         # TC douche: "D" = Dark Age, "F" = Feudal; "!" = placed in range of the enemy TC
         "douche": ",".join(d["age"][0] + ("!" if d.get("in_range") else "") for d in st["douche"]) if st.get("douche") else None,
+        "bo": st.get("bo"),   # per-age build detail for the Stats page build comparison (26 Nov)
     }.items() if v is not None}
 
 
@@ -672,22 +675,37 @@ def update_elos(site_ref, state, matches_by_pid, now, get=http_get):
 
 # ---------- one site ----------
 STAT_KEYS = ("apm", "eapm", "opening", "ages", "agesClicked", "agesDone", "build", "techs", "eco", "units", "vils", "military", "walls",
-             "resigned", "tcIdle", "floatAvg", "floatPeak", "spent", "detail", "douche")
+             "resigned", "tcIdle", "floatAvg", "floatPeak", "spent", "detail", "douche", "pos", "xy", "bo")
+
+
+def sums_has_stats(sums, mid):
+    return any(v for v in (sums.get(mid) or {}).values())
 
 
 def state_resum(state, tour_id, sums):
     """Put re-parsed headline numbers into the confirmed fixture games. sums: matchId -> {profile id: headline}.
-    Games joined from several replays (restored from a save) are left alone. Returns how many games changed."""
+    Games joined from several replays (restored from a save) are left alone, unless only their first part has a
+    replay: then that part's numbers are the game's (audit, 30 Nov: 522886051 kept its old click-time ages after a
+    re-parse). Returns how many games changed."""
     by = {str(p.get("pid") or "").strip(): k for k, p in (state.get("players") or {}).items() if str(p.get("pid") or "").strip()}
     t = next((x for x in state.get("tours") or [] if x.get("id") == tour_id), None)
     n = 0
     for S in (t or {}).get("stages") or []:
         for m in S.get("matches") or []:
             for g in m.get("games") or []:
-                if not g or g.get("parts") or str(g.get("mid")) not in sums or not isinstance(g.get("st"), dict):
+                if not g or not isinstance(g.get("st"), dict):
+                    continue
+                src = str(g.get("mid"))
+                if g.get("parts"):
+                    ids = [str(y) for y in g["parts"]] + [src]
+                    # only the first part has a replay (the restored rest had none): the game's numbers are that part's
+                    if not sums_has_stats(sums, ids[0]) or any(x in sums for x in ids[1:]):
+                        continue   # otherwise joined in the site (restore.js) from both parts: leave it
+                    src = ids[0]
+                elif src not in sums:
                     continue
                 hit = False
-                for pid, sm in sums[str(g.get("mid"))].items():
+                for pid, sm in sums[src].items():
                     k = by.get(str(pid))
                     if k and k in g["st"] and sm:
                         g["st"][k] = sm
