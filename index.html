@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-y5wj2aza+LDxuS+7oLiQ3qcrQSlGX/XSxrcw3xunDZk=' 'sha256-QY+h2aCQg9UW4CxDsAFT8C5cIY8/qhmv98OynqMzFO4=' https://www.gstatic.com https://gc.zgo.at; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-y5wj2aza+LDxuS+7oLiQ3qcrQSlGX/XSxrcw3xunDZk=' 'sha256-BMmSR+f8vj0kKOXAqStIRiudok665C54vrFYjqN7LOg=' https://www.gstatic.com https://gc.zgo.at; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tourney Tracker</title>
@@ -622,7 +622,7 @@ a.gsn:hover{text-decoration:underline}
 .gscards{display:grid;gap:10px;padding:10px}
 .gscard{border:1px solid var(--line);border-top:3px solid var(--pc);border-radius:6px;padding:10px 12px;background:var(--raised)}
 .gscardh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.gscardh .gsn{font-size:1.05rem}
-.gsbig{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 4px}
+.gsbig{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0 4px}
 .gsbig div{display:flex;flex-direction:column}.gsbig b{font-size:1.1rem;font-variant-numeric:tabular-nums}.gsbig span{font-size:.7rem;color:var(--muted)}
 .gsline{position:relative;height:16px;margin:10px 4px 2px;border-radius:3px;background:linear-gradient(90deg,var(--line),color-mix(in srgb,var(--pc) 40%,var(--line)))}
 .gsmk{position:absolute;top:-3px;transform:translateX(-50%);width:20px;height:20px;border-radius:50%;background:var(--pc);display:grid;place-items:center;border:2px solid var(--raised)}
@@ -844,6 +844,107 @@ button.gsbtn{border:0;font:inherit;font-weight:700;font-size:.85rem;cursor:point
   .sxml{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}.sxml i{display:inline}
   .sxmm{grid-column:1/3;padding-left:0;border-left:0}.sxmh .gsbtn{grid-column:3;justify-self:end}
   .sxmb{padding:0 8px 10px}}
+
+.mvgames{grid-template-columns:minmax(0,1fr)}.mvgames>*{min-width:0}
+.gsres2>*{min-width:0}.gsthn{min-width:0;overflow-wrap:anywhere}
+
+/* eAPM look (eapmviz.js) */
+.evtop{display:grid;grid-template-columns:3fr 2fr;gap:16px}
+.evteams{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px}
+.evtab th.evg{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);vertical-align:middle;text-align:left}
+.evtab th.evn{font-size:.72rem;color:var(--muted);text-align:left;font-weight:600}
+.evtab th.evph{border-bottom:3px solid var(--pc)}
+.evtab td.evbest{background:color-mix(in srgb,#e8b04a 12%,transparent)}
+.evstar{color:#e8b04a}
+.evstrips{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.evpln{font-weight:700;margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.evstrip{margin:0 0 8px}.evstrip figcaption{font-size:.68rem;letter-spacing:.05em;text-transform:uppercase}
+.evnote{margin:8px 0}
+@media (max-width:900px){.evtop,.evteams{grid-template-columns:1fr}}
+.evtop>*,.evteams>*{min-width:0}
+.gslooks{flex-wrap:wrap}@media (max-width:400px){.gslooks button{padding:6px 10px;letter-spacing:.06em}}
+/* build comparison (buildcmp.js) */
+.bcseg{margin:0 8px 10px 0;flex-wrap:nowrap}
+.bccard .bcseg button{white-space:nowrap}
+.bcsum{border-left:3px solid var(--accent);background:var(--rail);padding:8px 12px;margin:4px 0 12px;border-radius:4px}
+.bcsum ul{margin:6px 0 0;padding-left:18px}.bcsum li{margin:3px 0}
+.bctab .bcsec td{font-family:Oxanium,sans-serif;font-weight:600;padding-top:12px;border-bottom:1px solid var(--line2)}
+.bctab th .bcn{font-weight:400}
+.bctab td.bcbig{font-weight:700;color:var(--accent-tx)}
+.bcv{display:flex;flex-direction:column;gap:3px;min-width:150px}
+@media (max-width:600px){.bcv{min-width:118px}.bcvnum{gap:5px;font-size:11px}.bctab td,.bctab th{padding-left:6px;padding-right:6px}}
+.bcvbar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--line)}
+.bcvbar i{display:block;height:100%}
+.bcvnum{display:flex;gap:8px;font-variant-numeric:tabular-nums;font-size:12px}
+.bcvnum em,.bcleg em{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:3px;vertical-align:middle}
+.bcleg{display:flex;gap:12px;margin-top:6px}
+.bcnotes{margin:4px 0 18px}.bcnotes ul{padding-left:18px}
+/* ===== Teams + Standings "spotlight" look ===== */
+.divh{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:34px 0 16px;padding:12px 18px;font-family:var(--head);font-size:1.55rem;letter-spacing:.1em;text-transform:uppercase;border-left:6px solid var(--accent);border-bottom:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 20%,var(--card)),transparent 75%)}
+.divh small{font-family:var(--body);font-size:.8rem;letter-spacing:.12em;color:var(--muted);font-weight:500}
+.tour > .wrap > .divh:first-child,.tour .wrap > .divh:first-of-type{margin-top:10px}
+.aform{display:inline-flex;gap:3px;vertical-align:middle}
+.aform i{width:18px;height:18px;display:inline-grid;place-items:center;font-style:normal;font-family:var(--head);font-weight:800;font-size:.68rem;border-radius:2px;color:#fff}
+.aform i.w{background:#287a3d}.aform i.l{background:#ad3d34}.aform i.e{background:var(--raised)}
+.abar{display:inline-block;flex:1;min-width:50px;height:6px;background:var(--raised);border-radius:3px;overflow:hidden;vertical-align:middle}
+.abar b{display:block;height:100%;background:linear-gradient(90deg,#2f8a46,#4cc06a)}
+.abar.acc b{background:linear-gradient(90deg,var(--accent-dk),var(--accent))}
+.abar.acc2 b{background:linear-gradient(90deg,color-mix(in srgb,var(--accent2) 60%,#000),var(--accent2))}
+.acap{font-style:normal;font-size:.62rem;font-weight:800;font-family:var(--head);background:var(--accent2);color:#1b1b1b;border-radius:2px;padding:0 4px;margin-left:5px;flex:none}
+.anm{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tour td.pos{color:#5cc878}.tour td.neg{color:#ec7a70}
+.cnote{margin:-6px 0 14px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px;margin-bottom:8px}
+.ccard{background:var(--card);border:1px solid var(--line);border-radius:4px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column}
+.ccard:hover,.ccard:focus-visible{border-color:var(--accent)}
+.ccard small,.cpodium small{font-size:.74rem;color:var(--muted)}
+.cband{position:relative;display:flex;align-items:center;gap:14px;padding:18px 16px;background:linear-gradient(120deg,hsl(var(--h) 50% 26%),hsl(var(--h) 40% 14%) 70%);overflow:hidden;min-height:110px}
+.cwm{position:absolute;right:-8px;bottom:-30px;font-family:var(--head);font-weight:800;font-size:7.5rem;line-height:1;color:rgba(255,255,255,.07);pointer-events:none}
+.cpos{position:absolute;top:8px;right:12px;font-family:var(--head);font-weight:800;font-size:.85rem;letter-spacing:.1em;color:rgba(255,255,255,.85)}
+.cband .bdg.big{width:64px;height:64px;font-size:1.4rem;box-shadow:0 0 0 2px rgba(255,255,255,.15)}
+.cnm{display:flex;flex-direction:column;min-width:0;position:relative}
+.cnm b{font-family:var(--head);font-size:1.3rem;line-height:1.15;color:#fff;overflow-wrap:anywhere}
+.ccard .cnm small{color:rgba(255,255,255,.78)}
+.cscore{display:grid;grid-template-columns:auto auto 1fr;border-bottom:1px solid var(--line)}
+.cscore > div{padding:10px 16px;display:flex;flex-direction:column;gap:3px;border-left:1px solid var(--line)}.cscore > div:first-child{border-left:0}
+.cscore b{font-family:var(--head);font-weight:800;font-size:1.45rem;line-height:1}
+.cmeters{padding:10px 16px;display:flex;flex-direction:column;gap:7px;border-bottom:1px solid var(--line)}
+.cmeters > div{display:grid;grid-template-columns:92px 1fr 44px;align-items:center;gap:10px}
+.cmeters b{font-family:var(--head);text-align:right;font-size:.95rem}
+.croster{padding:8px 16px 12px;display:flex;flex-direction:column;margin-top:auto}
+.croster > div{display:flex;align-items:center;gap:4px;font-size:.88rem;padding:4px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent);min-width:0}
+.croster > div > span{margin-left:auto;padding-left:8px;font-family:var(--head);font-size:.78rem;color:var(--muted);white-space:nowrap}
+.croster > .crh{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}.croster > .crh > span:first-child{margin:0;padding:0;font-family:var(--body);font-size:.7rem}
+.sthead{display:flex;align-items:baseline;gap:10px;margin:6px 0 12px}.sthead h3{margin:0;font-size:1rem;letter-spacing:.1em}
+.cpodium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:14px;align-items:end;margin-bottom:14px}
+.pod{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:18px 14px 16px;background:linear-gradient(180deg,hsl(var(--h) 45% 22%),var(--card) 75%);border:1px solid var(--line);border-radius:4px;cursor:pointer;min-width:0}
+.pod:hover,.pod:focus-visible{border-color:var(--accent)}
+.pod > b{font-family:var(--head);font-size:1.2rem;text-transform:uppercase;letter-spacing:.03em;overflow-wrap:anywhere}
+.pod.p1{order:2;padding-top:30px;border-top:3px solid var(--accent2)}.pod.p2{order:1;border-top:3px solid #b9c2cc}.pod.p3{order:3;border-top:3px solid #b07a4a}
+.podpos{font-family:var(--head);font-weight:800;font-size:.9rem;letter-spacing:.14em;color:var(--muted)}.pod.p1 .podpos{color:var(--accent2);font-size:1.1rem}
+.podnums{display:flex;gap:18px}.podnums > div{display:flex;flex-direction:column}.podnums b{font-family:var(--head);font-weight:800;font-size:1.3rem}
+.cstand table{width:100%}.cstand td{vertical-align:middle}.cstand tr[data-act]{cursor:pointer}
+.cstand th.c,.cstand td.c{text-align:center;width:46px}
+.cstand .race{min-width:160px;width:28%}
+.apos{display:inline-grid;place-items:center;width:30px;height:30px;font-family:var(--head);font-weight:800;background:var(--raised);clip-path:polygon(12% 0,100% 0,88% 100%,0 100%)}
+.cstand tr.top .apos{background:var(--accent-fill);color:var(--accent-ink)}
+.ateam{display:inline-flex;align-items:center;gap:10px;min-width:0}.ateam b{font-family:var(--head);font-size:1rem}
+.ateam .bdg{width:30px;height:30px;font-size:.7rem}
+.ptsn{font-family:var(--head);font-size:1.1rem}
+.atb{margin-top:10px}
+@media (max-width:760px){
+  .cpodium{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .pod{padding:12px 4px 10px;gap:5px}.pod.p1{padding-top:16px}
+  .pod .bdg.big{width:44px;height:44px;font-size:1rem}
+  .pod > b{font-size:.86rem;letter-spacing:0}
+  .podnums{gap:8px}.podnums b{font-size:.95rem}.podnums > div:nth-child(3){display:none}
+  .pod .aform i{width:13px;height:13px;font-size:.5rem}
+  .divh{font-size:1.2rem;padding:10px 12px}
+  .cstand .ateam .bdg{display:none}
+  .ateam b{font-size:.92rem;overflow-wrap:anywhere}
+}
+.cstand .race .abar{display:block;width:100%}
+@media (max-width:600px) and (orientation:portrait){ .tour .cstand table th.n,.tour .cstand table td.n{width:44px} .cstand .tpre{display:none} .cstand td,.cstand th{padding-left:6px;padding-right:6px} .cstand th.c,.cstand td.c{width:36px} }
 </style>
 </head>
 <body>
@@ -1285,7 +1386,7 @@ function gameRow(S, m, i, sd){
 function pageStandings(){
   const t = T(); let out = '';
   divs(t).forEach(dv=>{ const fr = finalResult(t,dv), D = dv?esc(dv)+' · ':'';
-    if(dv) out += `<h2 style="margin-top:14px">${esc(dv)}</h2>`;
+    if(dv) out += divHead(dv);
     if(fr.champ) out += `<div class="card"><h3>${D}Final placings</h3>${finalTable(t,dv)}</div>`;
     const many = st => st.length>1;
     if(hasLadder('t',t,dv) && many(ladderStages('t',dv,t))) out += `<div class="card"><h3>${D}Team ladder</h3><div class="small muted">All team stages marked “counts toward ladder”.</div>${ladderTable(ladder('t',t,dv))}</div>`;
@@ -1294,7 +1395,7 @@ function pageStandings(){
     if(S.type==='elim'){ const pl = placings(S,t); if(pl.length) out += `<div class="card"><h3>${esc(S.name)}</h3><table>${pl.map(p=>`<tr${entAct(p.k)}><td>${ord(p.place)}</td><td>${chip(p.k)}</td></tr>`).join('')}</table></div>`; return; }
     if(S.type==='spoon') return;
     const g = groupStandings(S);
-    out += `<div class="card"><h3>${esc(S.name)}</h3><div class="small muted">Ties: ${tbOf(S).map(k=>esc(TB[k])).join(' › ')}</div>${g.map((rows,gi)=>`${g.length>1?`<h3 class="small" style="margin-top:8px">Group ${GL(gi)}</h3>`:''}${ladderTable(rows, S)}`).join('')}</div>`;
+    out += standBlock(S, g, t);
   }); });
   return out || `<div class="card empty">No results yet.</div>`;
 }
@@ -2108,6 +2209,9 @@ async function siteAct(a, d, el){
     case 'team': ui.team = d.v || null; window.scrollTo(0,0); render(); return true;
     case 'tplayer': ui.tab = 'players'; ui.player = d.v; ui.team = null; window.scrollTo(0,0); render(); return true;
     case 'sxm': ui.sxm = ui.sxm===d.m ? null : d.m; ui.gsOpen = null; ui.ssOpen = null; render(); { const x = ui.sxm && document.querySelector('.sxm.open'); if(x) x.scrollIntoView({behavior:'smooth', block:'start'}); } return true;
+    case 'sxob': ui.sxob = d.v; render(); return true;
+    case 'bcv': ui.bcv = d.v; render(); return true;
+    case 'bcs': ui.bcs = d.v; render(); return true;
     case 'sxall': ui.sxAll = true; render(); return true;
     case 'sxfx': ui.tab = 'fixtures'; ui.stage = d.s; ui.mopen = d.m; ui.sxm = null; render(); { const x = document.getElementById('mpanel'); if(x) x.scrollIntoView({block:'start'}); } return true;
     case 'ssinline': ui.ssOpen = ui.ssOpen===d.m ? null : d.m; ui.gsOpen = null; render(); { const x = document.querySelector('.mvseries'); if(x && ui.ssOpen) x.scrollIntoView({behavior:'smooth', block:'start'}); } return true;
@@ -2303,10 +2407,15 @@ const rsT = (v, by) => { const x = tsec(v); return x==null ? v : mmss(x+by); };
 function rsJoinSt(a, b, p){ a = a||{}; b = b||{}; const k = p.k, w1 = p.w1, w2 = p.w2, o = {};
   const early = n => { const x = tsec(a[n]); if(x!=null && x<=p.cut) return a[n]; const y = tsec(b[n]); return y!=null && y+p.shift>p.cut ? rsT(b[n], p.shift) : undefined; };
   ['eapm','apm','milPct','ecoPct','flt'].forEach(n=>{ const v = rsW(a[n], b[n], w1, w2); if(v!=null) o[n] = v; });
-  ['peak','fltPk'].forEach(n=>{ const v = rsMax(a[n], b[n]); if(v!=null) o[n] = v; });
+  ['peak','peak3','apmPk','apmPk3','fltPk'].forEach(n=>{ const v = rsMax(a[n], b[n]); if(v!=null) o[n] = v; });
   ['vils','mil','tcIdle'].forEach(n=>{ const v = rsAdd(a[n], b[n], k); if(v!=null) o[n] = v; });
   ['feudal','castle','imp'].forEach(n=>{ const v = early(n); if(v) o[n] = v; });
-  if(a.opening) o.opening = a.opening; if(a.douche) o.douche = a.douche;
+  // build comparison data: part 1's ages / clock times / upgrades that finished before the drop (26 Nov)
+  if(a.bo && a.bo.w){ const ends = {D:'feudal', F:'castle', C:'imp'}, bo = {w:{}, t:{}, e:{}};
+    Object.entries(a.bo.w).forEach(([k,w])=>{ const x = tsec(a[ends[k]]); if(x!=null && x<=p.cut) bo.w[k] = w; });
+    Object.entries(a.bo.t||{}).forEach(([m,v])=>{ if(+m*60<=p.cut) bo.t[m] = v; });
+    Object.entries(a.bo.e||{}).forEach(([id,v])=>{ if(v<=p.cut) bo.e[id] = v; }); o.bo = bo; }
+  if(a.opening) o.opening = a.opening; if(a.douche) o.douche = a.douche; if(a.pos||b.pos) o.pos = a.pos||b.pos;
   // TC idle up to the Castle click: part 1's (up to the save) when Castle was clicked before it, else both parts
   const cA = tsec(a.castle); if(cA!=null && cA<=p.cut){ if(a.idleC!=null) o.idleC = a.idleC; } else { const v = rsAdd(a.idleC, b.idleC, k); if(v!=null) o.idleC = v; }
   return o; }
@@ -2319,13 +2428,13 @@ function rsJoinFull(A, B, mids){ const p = rsParams(tsec(A.gameTime)||0, {ms:B.r
   const cnt = (x, y) => { const o = {}; new Set([...Object.keys(x||{}), ...Object.keys(y||{})]).forEach(n=>{ o[n] = rsAdd((x||{})[n], (y||{})[n], k); }); return o; };
   const det = (x, y) => { x = x||{}; y = y||{}; const o = {}; new Set([...Object.keys(x), ...Object.keys(y)]).forEach(n=>{ const a = x[n], b = y[n];
       if(/Series$/.test(n)) o[n] = [...(a||[]).slice(0, Math.floor(p.cut/60)), ...(b||[]).slice(Math.max(0, Math.floor((p.cut - p.save)/60)))];
-      else if(/Peak$/.test(n)) o[n] = rsMax(a, b);
+      else if(/Peak3?$/.test(n)) o[n] = rsMax(a, b);
       else if(/(Pct|Avg)$/.test(n)) o[n] = rsW(a, b, w1, w2);
       else if(typeof (a??b)==='number') o[n] = rsAdd(a, b, k); });
     return o; };
   const one = (sa, sb) => { sa = sa||{}; sb = sb||{}; const s = {};
     s.apm = rsW(sa.apm, sb.apm, w1, w2); s.eapm = rsW(sa.eapm, sb.eapm, w1, w2);
-    if(sa.opening) s.opening = sa.opening; if(sa.douche) s.douche = sa.douche;
+    if(sa.opening) s.opening = sa.opening; if(sa.douche) s.douche = sa.douche; if(sa.pos||sb.pos){ s.pos = sa.pos||sb.pos; s.xy = sa.xy||sb.xy; }
     ['ages','agesDone'].forEach(n=>{ s[n] = {}; ['Feudal','Castle','Imperial'].forEach(x=>{ const v = (sa[n]||{})[x], t = tsec(v);
       const u = tsec((sb[n]||{})[x]); if(t!=null && t<=p.cut) s[n][x] = v; else if(u!=null && u+p.shift>p.cut) s[n][x] = rsT(sb[n][x], p.shift); }); });
     ['build','techs','eco'].forEach(n=>{ s[n] = [...cutL(sa[n]), ...shL(sb[n])]; });
@@ -2430,17 +2539,23 @@ function gsMore(p){ const s = p.stats||{}, u = Object.entries(s.units||{}).sort(
   return `${bar}<div class="small"><b>Units queued:</b> ${u.map(([k,v])=>`${esc(k)} ${v}`).join(', ')||'–'}</div>
     <div class="small" style="margin-top:4px"><b>Build order:</b> ${(s.build||[]).slice(0,25).map(b=>`${esc(b[0])} ${esc(b[1])}`).join(' · ')||'–'}</div>
     ${(s.eco||[]).length?`<div class="small" style="margin-top:4px"><b>Eco upgrades:</b> ${s.eco.map(b=>`${esc(b[0])} ${esc(b[1])}`).join(' · ')}</div>`:''}`; }
+// peak eAPM: the busiest single game minute, from the replay's detail
+const gsPk = s => { const d = (s&&s.detail)||{}; return {e: d.eapmPeak ?? s.peak ?? null, e3: d.eapmPeak3 ?? s.peak3 ?? null, a: d.apmPeak ?? s.apmPk ?? null, a3: d.apmPeak3 ?? s.apmPk3 ?? null}; };
+// peak with the 3-minute average beside it (Jacob, 25 Nov: "118 / 103")
+const gsPk2 = (v, v3) => v==null ? '–' : v3==null ? String(v) : `${v}<span class="muted small"> / ${v3}</span>`;
+const GS_PKT = 'eAPM in the busiest single minute / busiest 3 minutes averaged';
+const gsPkTxt = v => v==null ? '–' : v;
 const gsIdle = s => s && s.tcIdle && ('dark' in s.tcIdle || 'feudal' in s.tcIdle) ? (s.tcIdle.dark||0) + (s.tcIdle.feudal||0) : null;
 
 /* A: scoreboard. One table per team, winners first, colour bar on each row, click a row for units and build order */
 function gsLookA(g, TT){
   const row = p => { const s = p.stats||{}, a = s.ages||{}, k = 'gs'+p.profileId;
-    return `<tr class="gsrow" style="--pc:${PCOL[p.color]||'#888'}" data-gs="${k}"><td class="gsc"></td><td>${gsName(p)}</td><td>${esc(p.civ||'')}</td><td class="n">${s.eapm??''}</td><td class="n">${s.apm??''}</td><td class="gsop">${gsOpen(s)}</td>
+    return `<tr class="gsrow" style="--pc:${PCOL[p.color]||'#888'}" data-gs="${k}"><td class="gsc"></td><td>${gsName(p)}</td><td>${esc(p.civ||'')}</td><td class="n">${s.eapm??''}</td><td class="n">${gsPk2(gsPk(s).e, gsPk(s).e3)}</td><td class="n">${s.apm??''}</td><td class="gsop">${gsOpen(s)}</td>
       <td class="n">${esc(a.Feudal||'')}</td><td class="n">${esc(a.Castle||'')}</td><td class="n">${esc(a.Imperial||'')}</td><td class="n">${s.military??''}</td><td class="n">${gsMs(gsIdle(s))}</td><td class="gsx">▾</td></tr>
-      <tr class="gsdet" id="${k}" hidden><td></td><td colspan="11">${gsMore(p)}</td></tr>`; };
-  const head = `<tr><th><span class="sr">Colour</span></th><th>Player</th><th>Civ</th><th class="n">eAPM</th><th class="n">APM</th><th>Opening</th><th class="n">Feudal</th><th class="n">Castle</th><th class="n">Imp</th><th class="n" title="Military units queued">Mil. queued</th><th class="n" title="Town Center idle from the start until the Castle Age click">TC idle</th><th></th></tr>`;
-  return TT.map(T_=>`<div class="gsteam ${T_.won?'win':'loss'}">${gsTeamHead(T_)}<div class="tablewrap"><table class="gstab fixed"><colgroup><col style="width:6px"><col style="width:18%"><col style="width:11%"><col style="width:6%"><col style="width:6%"><col><col style="width:7%"><col style="width:7%"><col style="width:7%"><col style="width:9%"><col style="width:7%"><col style="width:22px"></colgroup>${head}${T_.ps.map(row).join('')}</table></div></div>`).join('')
-    + `<div class="small muted">Click a player's row for units, spending and build order. Age times are when the player reached the age.</div>`; }
+      <tr class="gsdet" id="${k}" hidden><td></td><td colspan="12">${gsMore(p)}</td></tr>`; };
+  const head = `<tr><th><span class="sr">Colour</span></th><th>Player</th><th>Civ</th><th class="n">eAPM</th><th class="n" title="${GS_PKT}">Peak</th><th class="n">APM</th><th>Opening</th><th class="n">Feudal</th><th class="n">Castle</th><th class="n">Imp</th><th class="n" title="Military units queued">Mil. queued</th><th class="n" title="Town Center idle from the start until the Castle Age click">TC idle</th><th></th></tr>`;
+  return TT.map(T_=>`<div class="gsteam ${T_.won?'win':'loss'}">${gsTeamHead(T_)}<div class="tablewrap"><table class="gstab fixed"><colgroup><col style="width:6px"><col style="width:17%"><col style="width:10%"><col style="width:6%"><col style="width:6%"><col style="width:6%"><col><col style="width:7%"><col style="width:7%"><col style="width:7%"><col style="width:9%"><col style="width:7%"><col style="width:22px"></colgroup>${head}${T_.ps.map(row).join('')}</table></div></div>`).join('')
+    + `<div class="small muted">Click a player's row for units, spending and build order. Age times are when the player reached the age. Peak is the player's busiest single minute, then the busiest 3 minutes averaged.</div>`; }
 
 /* B: player cards. Team columns side by side, a card per player with age-up timeline, top units and spending */
 function gsLookB(g, TT){
@@ -2448,7 +2563,7 @@ function gsLookB(g, TT){
   const card = p => { const s = p.stats||{}, a = s.ages||{}, us = gsUnits(s, 3), sp = s.spent||{}, tot = Object.values(sp).reduce((x,y)=>x+y,0);
     const mk = (n,l) => { const v = gsSec(a[n]); return v==null ? '' : `<span class="gsmk" style="left:${Math.min(100,v/len*100)}%" title="${n} reached ${a[n]}"><b>${l}</b></span>`; };
     return `<div class="gscard" style="--pc:${PCOL[p.color]||'#888'}"><div class="gscardh">${gsName(p)}<span class="muted small">${esc(p.civ||'')}</span></div>
-      <div class="gsbig"><div><b>${s.eapm??'–'}</b><span>eAPM</span></div><div><b>${esc(a.Feudal||'–')}</b><span>Feudal</span></div><div><b>${esc(a.Castle||'–')}</b><span>Castle</span></div><div><b>${s.military??'–'}</b><span>Mil. queued</span></div></div>
+      <div class="gsbig"><div><b>${s.eapm??'–'}</b><span>eAPM</span></div><div title="${GS_PKT}"><b>${gsPk2(gsPk(s).e, gsPk(s).e3)}</b><span>Peak eAPM</span></div><div><b>${esc(a.Feudal||'–')}</b><span>Feudal</span></div><div><b>${esc(a.Castle||'–')}</b><span>Castle</span></div><div><b>${s.military??'–'}</b><span>Mil. queued</span></div></div>
       <div class="gsline">${mk('Feudal','F')}${mk('Castle','C')}${mk('Imperial','I')}</div>
       <div class="small gsop2">${gsOpen(s)}</div>
       <div class="gschips">${us.map(([k,v])=>`<span class="pill">${esc(k)} <b>${v}</b></span>`).join('')}</div>
@@ -2476,10 +2591,10 @@ function gsLookC(g, TT){
   const g2 = [0, Math.round(mx/2), mx].map(v=>`<line x1="${L}" x2="${W-10}" y1="${y2(v)}" y2="${y2(v)}" stroke="var(--line)"/><text x="${L-8}" y="${y2(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${v}</text>`).join('')
     + ticks.map(m=>`<text x="${x(m*60)}" y="${H2-2}" text-anchor="middle" font-size="11" fill="var(--muted)">${m}m</text>`).join('');
   const chart = ser.some(s=>s.length) ? `<h4 class="gsh4">eAPM through the game</h4><svg viewBox="0 0 ${W} ${H2}" class="gssvg" role="img" aria-label="eAPM per minute">${g2}${lines}</svg>` : '';
-  const row = p => { const s = p.stats||{}; return `<tr class="gsrow" style="--pc:${PCOL[p.color]||'#888'}"><td class="gsc"></td><td>${gsName(p)}</td><td>${esc(p.civ||'')}</td><td class="n">${s.eapm??''}</td><td class="gsop">${gsOpen(s)}</td><td class="n">${s.military??''}</td><td class="n">${gsMs(gsIdle(s))}</td></tr>`; };
+  const row = p => { const s = p.stats||{}; return `<tr class="gsrow" style="--pc:${PCOL[p.color]||'#888'}"><td class="gsc"></td><td>${gsName(p)}</td><td>${esc(p.civ||'')}</td><td class="n">${s.eapm??''}</td><td class="n">${gsPk2(gsPk(s).e, gsPk(s).e3)}</td><td class="gsop">${gsOpen(s)}</td><td class="n">${s.military??''}</td><td class="n">${gsMs(gsIdle(s))}</td></tr>`; };
   return `<div class="gsres2">${TT.map(gsTeamHead_=>gsTeamHead(gsTeamHead_)).join('')}</div>
     <h4 class="gsh4">Ages <span class="muted small">faint = Dark, then Feudal, Castle, Imperial</span></h4>${lanesSvg}${chart}
-    <div class="tablewrap"><table class="gstab"><tr><th><span class="sr">Colour</span></th><th>Player</th><th>Civ</th><th class="n">eAPM</th><th>Opening</th><th class="n">Mil. queued</th><th class="n">TC idle</th></tr>${ps.map(row).join('')}</table></div>`; }
+    <div class="tablewrap"><table class="gstab"><tr><th><span class="sr">Colour</span></th><th>Player</th><th>Civ</th><th class="n">eAPM</th><th class="n" title="${GS_PKT}">Peak</th><th>Opening</th><th class="n">Mil. queued</th><th class="n">TC idle</th></tr>${ps.map(row).join('')}</table></div>`; }
 
 /* one replay's stats as stored (cached); gsLoad gives what the views show: a restored game joined from all its parts */
 async function gsRaw(mid){ live.gamesRaw = live.gamesRaw || {}; let g = live.gamesRaw[mid];
@@ -2490,9 +2605,9 @@ async function gsLoad(mid){ let g = live.games[mid];
   return g || null; }
 /* the map name: the confirmed fixture game's (an organiser can correct it there), else the replay's */
 function gsMapName(g, mid){ const t = T(), f = t && rsFixGames(t).find(f=>f.g.mid===String(mid)); return (f && f.g.map) || g.map || ''; }
-const GS_LOOKS = [['b','Cards'],['a','Table'],['c','Timeline']];
-function gsLookNow(){ let look = window.GS_LOOK || GS_LOOK; try{ const v = localStorage.getItem('tt-gslook'); if(v && 'abc'.includes(v)) look = v; }catch(e){} return look; }
-const gsBody = (g, TT, L) => L==='b' ? gsLookB(g,TT) : L==='c' ? gsLookC(g,TT) : gsLookA(g,TT);
+const GS_LOOKS = [['b','Cards'],['a','Table'],['c','Timeline'],['e','eAPM']];
+function gsLookNow(){ let look = window.GS_LOOK || GS_LOOK; try{ const v = localStorage.getItem('tt-gslook'); if(v && 'abce'.includes(v)) look = v; }catch(e){} return look; }
+const gsBody = (g, TT, L) => L==='b' ? gsLookB(g,TT) : L==='c' ? gsLookC(g,TT) : L==='e' ? gsLookE(g,TT) : gsLookA(g,TT);
 const gsTabs = L => GS_LOOKS.map(([k,n])=>`<button class="${k===L?'on':''}" data-gsl="${k}" ${k===L?'aria-current="true"':''}>${n}</button>`).join('');
 const gsJoinNote = g => g.joined ? ` · restored game, stats joined from ${g.joined.mids.length} replays${g.joined.drop?` (part 1 up to ${esc(g.joined.drop)} where it dropped, then the restored game)`:''}${g.joinedMissing?`; ${g.joinedMissing} replay${g.joinedMissing>1?'s':''} missing`:''}` : g.restoreMs!=null ? ` · restored from a save${g.restoreMs>0?' at '+esc(gsMs(g.restoreMs/1000)):''}, this replay only` : '';
 const gsLink = mid => `<a href="https://www.aoe2insights.com/match/${encodeURIComponent(mid)}/" target="_blank" rel="noopener">Match on AoE2 Insights ↗</a>`;
@@ -2519,6 +2634,78 @@ async function gameStats(mid){
     const r = e.target.closest('.gsrow[data-gs]'); if(r && !e.target.closest('a')){ const d = document.getElementById(r.dataset.gs); d.hidden = !d.hidden; r.classList.toggle('open', !d.hidden); return; }
     if(e.target===w || e.target.closest('[data-r]') || e.target.closest('[data-act=tplayer],[data-act=tteam]')) w.remove(); });
 }
+/* ---------- Game stats look 'e': eAPM panel in the style of AoE2 Insights ----------
+   Smoothed eAPM per minute, a box plot of each player's minutes, a per-team table (eAPM, military, eco: average and
+   busiest minute and busiest 3 minutes; APM the same; focus time split) and per-player military/eco and micro/macro strips.
+   Reads stats.detail (eapm_detail.py): eapmSeries, milSeries, ecoSeries, microSeries, eapmAvg/Peak, milAvg/Peak,
+   ecoAvg/Peak, focusMil/focusEco (s), focusMilPct/focusEcoPct. */
+const evDet = p => ((p.stats||{}).detail) || {};
+const evSmooth = s => s.map((v,i)=>{ const w = s.slice(Math.max(0,i-1), i+2); return w.reduce((a,b)=>a+b,0)/w.length; });
+// a smooth curve through the points (Catmull-Rom as cubic Béziers)
+function evPath(pts){ if(pts.length<2) return pts.length?`M${pts[0][0]},${pts[0][1]}`:'';
+  let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+  for(let i=0;i<pts.length-1;i++){ const p0 = pts[i-1]||pts[i], p1 = pts[i], p2 = pts[i+1], p3 = pts[i+2]||p2;
+    const c1 = [p1[0]+(p2[0]-p0[0])/6, p1[1]+(p2[1]-p0[1])/6], c2 = [p2[0]-(p3[0]-p1[0])/6, p2[1]-(p3[1]-p1[1])/6];
+    d += ` C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`; }
+  return d; }
+const evQ = (a, q) => { const s = [...a].sort((x,y)=>x-y), i = (s.length-1)*q, lo = Math.floor(i); return s[lo] + (s[Math.ceil(i)]-s[lo])*(i-lo); };
+const evNice = v => Math.max(20, Math.ceil(v/20)*20);
+const evShort = (p, n) => { const id = gsPid(p), nm = (id ? P(id).name : p.name) || '?'; return nm.length > n ? nm.slice(0, n-1)+'…' : nm; };
+
+function evLine(ps, nar){
+  const ser = ps.map(p=>evSmooth(evDet(p).eapmSeries||[])), n = Math.max(...ser.map(s=>s.length)), mx = evNice(Math.max(10, ...ser.flat()));
+  const W = nar ? 440 : 620, H = 240, L = 34, B = 26, x = m => L + (n>1 ? m/(n-1) : 0)*(W-L-10), y = v => 10 + (1 - v/mx)*(H-10-B);
+  const step = n > 30 ? 4 : 2, xt = []; for(let m=0;m<n;m+=step) xt.push(m);
+  const grid = [...Array(mx/20+1).keys()].map(k=>k*20).map(v=>`<line x1="${L}" x2="${W-10}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${v}</text>`).join('')
+    + xt.map(m=>`<text x="${x(m)}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--muted)">${m}</text>`).join('');
+  const lines = ps.map((p,i)=>ser[i].length ? `<path d="${evPath(ser[i].map((v,j)=>[x(j),y(v)]))}" fill="none" stroke="${PCOL[p.color]||'#888'}" stroke-width="2.2" stroke-linecap="round"><title>${esc(evShort(p,30))}</title></path>` : '').join('');
+  return `<svg viewBox="0 0 ${W} ${H}" class="gssvg" role="img" aria-label="eAPM per game minute, smoothed, one line per player">${grid}${lines}<text x="${(L+W)/2}" y="${H}" text-anchor="middle" font-size="10" fill="var(--muted)">minute</text></svg>`; }
+
+function evBox(ps, nar){
+  const ser = ps.map(p=>evDet(p).eapmSeries||[]), mx = evNice(Math.max(10, ...ser.flat())), W = nar ? 440 : 420, H = 240, L = 34, B = 26;
+  const y = v => 10 + (1 - v/mx)*(H-10-B), cw = (W-L-10)/Math.max(1,ps.length), bw = Math.min(34, cw*.55);
+  const grid = [...Array(mx/20+1).keys()].map(k=>k*20).map(v=>`<line x1="${L}" x2="${W-10}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${v}</text>`).join('');
+  const boxes = ps.map((p,i)=>{ const s = ser[i]; if(!s.length) return ''; const c = PCOL[p.color]||'#888', cx = L + cw*(i+.5);
+    const q1 = evQ(s,.25), md = evQ(s,.5), q3 = evQ(s,.75), lo = Math.min(...s), hi = Math.max(...s);
+    const dots = s.map((v,j)=>`<circle cx="${(cx + ((j*37)%11-5)*bw/14).toFixed(1)}" cy="${y(v).toFixed(1)}" r="1.6" fill="var(--muted)" fill-opacity=".55"/>`).join('');
+    return `<g><title>${esc(evShort(p,30))}: median ${Math.round(md)}, middle half ${Math.round(q1)}–${Math.round(q3)}, range ${lo}–${hi}</title>
+      <line x1="${cx}" x2="${cx}" y1="${y(hi)}" y2="${y(lo)}" stroke="${c}" stroke-width="1.5"/>
+      <line x1="${cx-bw/3}" x2="${cx+bw/3}" y1="${y(hi)}" y2="${y(hi)}" stroke="${c}" stroke-width="1.5"/><line x1="${cx-bw/3}" x2="${cx+bw/3}" y1="${y(lo)}" y2="${y(lo)}" stroke="${c}" stroke-width="1.5"/>
+      <rect x="${cx-bw/2}" y="${y(q3)}" width="${bw}" height="${Math.max(1,y(q1)-y(q3))}" fill="${c}" fill-opacity=".75" stroke="${c}"/>
+      <line x1="${cx-bw/2}" x2="${cx+bw/2}" y1="${y(md)}" y2="${y(md)}" stroke="#fff" stroke-width="1.5"/>${dots}</g>`; }).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" class="gssvg" role="img" aria-label="Spread of each player's eAPM per minute">${grid}${boxes}</svg>`; }
+
+// one team's table: a column per player, best value in each row starred
+function evTable(T_){
+  const ps = T_.ps, d = ps.map(p=>({...evDet(p), apmAvg:(p.stats||{}).apm})), rows = [['eAPM','Avg','eapmAvg'],['eAPM','Peak','eapmPeak'],['eAPM','Peak 3 min','eapmPeak3'],['APM','Avg','apmAvg'],['APM','Peak','apmPeak'],['APM','Peak 3 min','apmPeak3'],['Military','Avg','milAvg'],['Military','Peak','milPeak'],['Eco','Avg','ecoAvg'],['Eco','Peak','ecoPeak']];
+  const best = k => Math.max(...d.map(x=>x[k]??-1)), grp = {}; rows.forEach(([g])=>grp[g]=(grp[g]||0)+1);
+  const cell = (k, v, extra) => { const b = v!=null && v===best(k) && ps.length>1; return `<td class="n${b?' evbest':''}">${b?'<span class="evstar" aria-label="best on team">★</span> ':''}${v??'–'}${extra||''}</td>`; };
+  const body = rows.map(([g,n,k],i)=>`<tr>${i===0||rows[i-1][0]!==g?`<th scope="rowgroup" rowspan="${grp[g]}" class="evg">${g}</th>`:''}<th scope="row" class="evn">${n}</th>${d.map(x=>cell(k, x[k])).join('')}</tr>`).join('')
+    + [['Military','focusMil','focusMilPct'],['Eco','focusEco','focusEcoPct']].map(([n,k,kp],i)=>`<tr>${i===0?'<th scope="rowgroup" rowspan="2" class="evg">Focus</th>':''}<th scope="row" class="evn">${n}</th>${d.map(x=>cell(kp, x[kp]!=null?gsMs(x[k]):null, x[kp]!=null?` <span class="muted small">${x[kp]}%</span>`:'')).join('')}</tr>`).join('');
+  return `<div class="tablewrap"><table class="gstab evtab nosorttab"><thead><tr><th colspan="2"><span class="sr">Stat</span></th>${ps.map(p=>`<th class="n evph" style="--pc:${PCOL[p.color]||'#888'}">${gsName(p)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`; }
+
+// a small strip: values above the mid line (military / micro) and below it (eco / macro)
+function evStrip(p, kind){
+  const dt = evDet(p), c = PCOL[p.color]||'#888', W = 160, H = 60, m = H/2;
+  let up, dn;
+  if(kind==='me'){ up = dt.milSeries||[]; dn = dt.ecoSeries||[]; } else { const s = dt.microSeries||[]; up = s.map(v=>Math.max(0,v)); dn = s.map(v=>Math.max(0,-v)); }
+  const n = Math.max(up.length, dn.length); if(!n) return '';
+  const mx = kind==='me' ? Math.max(1, ...up, ...dn) : 1, x = j => n>1 ? j/(n-1)*W : 0;
+  const pu = evPath(evSmooth(up).map((v,j)=>[x(j), m - v/mx*(m-3)])), pd = evPath(evSmooth(dn).map((v,j)=>[x(j), m + v/mx*(m-3)]));
+  const lab = kind==='me' ? ['Military','Eco'] : ['Micro','Macro'];
+  return `<figure class="evstrip"><figcaption class="small muted">${lab[0]}</figcaption><svg viewBox="0 0 ${W} ${H}" class="gssvg" role="img" aria-label="${esc(evShort(p,30))}: ${lab[0]} above the line, ${lab[1]} below">
+    <rect width="${W}" height="${H}" fill="var(--raised)"/><path d="${pu} L${W},${m} L0,${m} Z" fill="${c}" fill-opacity=".28"/><path d="${pu}" fill="none" stroke="${c}" stroke-width="1.5"/>
+    <path d="${pd} L${W},${m} L0,${m} Z" fill="${c}" fill-opacity=".14"/><path d="${pd}" fill="none" stroke="${c}" stroke-width="1.5"/>
+    <line x1="0" x2="${W}" y1="${m}" y2="${m}" stroke="var(--line2)"/></svg><figcaption class="small muted">${lab[1]}</figcaption></figure>`; }
+
+function gsLookE(g, TT){
+  const ps = TT.flatMap(T_=>T_.ps), nar = window.innerWidth < 700;
+  if(!ps.some(p=>(evDet(p).eapmSeries||[]).length)) return `<p class="muted">No per-minute action data for this game.</p>`;
+  return `<div class="evtop"><div><h4 class="gsh4">eAPM per minute <span class="muted small">smoothed</span></h4>${evLine(ps, nar)}</div>
+      <div><h4 class="gsh4">Spread <span class="muted small">each dot is one minute</span></h4>${evBox(ps, nar)}</div></div>
+    <div class="evteams">${TT.map(T_=>`<div class="evteam">${gsTeamHead(T_)}${evTable(T_)}</div>`).join('')}</div>
+    <p class="small muted evnote">eAPM counts the commands a player gives per game minute, leaving out repeat clicks on the same thing within half a second. APM counts every command. Peak is the busiest single minute; Peak 3 min is the busiest 3 minutes in a row, averaged (AoE2 Insights' peak). Eco is building, villager queues, eco research and commands to units we know are villagers (seen building or repairing, sent where villagers work, or any group move before the first army unit is queued). Military is army production, military research and every other unit command. Focus splits the game time by what the player was mostly doing each minute.</p>
+    <div class="evteams">${TT.map(T_=>`<div class="evteam"><div class="evstrips">${T_.ps.map(p=>`<div class="evpl"><div class="evpln">${gsName(p)}</div>${evStrip(p,'me')}${evStrip(p,'mm')}</div>`).join('')}</div></div>`).join('')}</div>`; }
 
 /* ---------- Admin results: an organiser awards a map (adm 1) or the rest of a set (adm 2) without a replay, with an optional note ----------
    Admin maps count in the score, so standings and brackets use them, but they are left out of every replay / map / civ stat and the predictions. */
@@ -2646,8 +2833,8 @@ function seriesBody(S, m){
     const rows = ps.map(p=>{ const gs = played.filter(g=>(g.civs||{})[p] || (g.st||{})[p]), st = gs.map(g=>(g.st||{})[p]).filter(Boolean), f = k => st.map(x=>x[k]);
       const won = gs.filter(g=>g.w===i).length, civs = gs.map(g=>(g.civs||{})[p]).filter(Boolean), ops = [...new Set(f('opening').filter(Boolean))];
       return `<tr><td><a class="gsn" style="--pc:var(--ink)" href="javascript:void 0" data-act="tplayer" data-v="${esc(p)}">${pnm(p)}</a></td><td class="n">${won}–${gs.length-won}</td><td class="small">${civs.map(esc).join(', ')||'–'}</td>
-        <td class="n"><b>${r0(avg(f('eapm')))}</b></td><td class="n">${r0(avg(f('peak')))}</td><td class="n">${r0(avg(f('apm')))}</td><td class="n">${ms(avg(f('feudal').map(sec)))}</td><td class="n">${ms(avg(f('castle').map(sec)))}</td><td class="n">${ms(avg(f('imp').map(sec)))}</td>
-        <td class="n">${ms(avg(f('idleC')))}</td><td class="n">${r0(avg(f('flt')))}</td><td class="n">${avg(f('milPct'))==null?'–':r0(avg(f('milPct')))+'%'}</td><td class="small gsop">${ops.map(esc).join(', ')||'–'}</td></tr>`; }).join('');
+        <td class="n"><b>${r0(avg(f('eapm')))}</b></td><td class="n">${r0(avg(f('peak')))}${avg(f('peak3'))==null?'':`<span class="muted small"> / ${r0(avg(f('peak3')))}</span>`}</td><td class="n">${r0(avg(f('apm')))}</td><td class="n">${ms(avg(f('feudal').map(sec)))}</td><td class="n">${ms(avg(f('castle').map(sec)))}</td><td class="n">${ms(avg(f('imp').map(sec)))}</td>
+        <td class="n">${ms(avg(st.map(x=>x.castle?x.idleC:null)))}</td><td class="n">${r0(avg(f('flt')))}</td><td class="n">${avg(f('milPct'))==null?'–':r0(avg(f('milPct')))+'%'}</td><td class="small gsop">${ops.map(esc).join(', ')||'–'}</td></tr>`; }).join('');
     const k = sd[i] && sd[i].length===1 ? sd[i][0] : null, tm = k && k.startsWith('t:') ? teamOf(t, k.slice(2)) : null;
     const nm = tm ? `<a href="javascript:void 0" data-act="tteam" data-v="${esc(tm.id)}">${esc(tm.name)}</a>` : sideNameH(sd[i]);
     const res = w===i ? 'win' : w==null ? '' : 'loss';
@@ -2720,18 +2907,65 @@ function teamStats(tm, t){
   return st;
 }
 function teamBadge(tm, big){ return tm.logo ? `<span class="bdg img ${big?'big':''}"><img src="${esc(tm.logo)}" alt=""></span>` : bBadge('t:'+tm.id).replace('class="bdg"', `class="bdg ${big?'big':''}"`); }
+/* shared look for Teams + Standings: form strip, bars, division banner */
+function formOf(k, t){ const out = []; out.sched = 0;
+  allMatches(t).forEach(({S,m})=>{ const sd = sidesOf(S,m,t); if(!sd[0]||!sd[1]||!sd[0].length||!sd[1].length) return; const si = sd.findIndex(x=>x&&x.includes(k)); if(si<0) return;
+    const w = winnerOf(S,m,sd); if(w==null){ out.sched++; return; } const sc = score(m); out.push({won:w===si, sc:`${sc[si]}–${sc[1-si]}`, vs:sideName(sd[1-si])}); });
+  return out; }
+function formHtml(k, t, n=6){ const all = formOf(k,t), f = all.slice(-n), pad = Math.max(0, Math.min(n - f.length, all.sched));
+  if(!f.length && !pad) return '<span class="muted small">–</span>';
+  return `<span class="aform" role="img" aria-label="Form: ${f.length?f.map(x=>x.won?'won':'lost').join(', '):'no series yet'}">${f.map(x=>`<i class="${x.won?'w':'l'}" title="${x.won?'Won':'Lost'} ${x.sc} vs ${esc(x.vs)}">${x.won?'W':'L'}</i>`).join('')}${'<i class="e" title="To play"></i>'.repeat(pad)}</span>`; }
+const abar = (v, cls='') => `<span class="abar ${cls}" aria-hidden="true"><b style="width:${v==null?0:Math.max(0,Math.min(100,v))}%"></b></span>`;
+const nmShort = n => String(n).replace(/^team\s+/i,'') || n;
+function divHead(dv, sub){ return `<h2 class="divh"><span>${esc(dv)}</span>${sub?`<small>${sub}</small>`:''}</h2>`; }
+const eloShort = k => ({rm1:'1v1', rmt:'TG', ew1:'EW', ewt:'TG EW'})[k] || k;
+function teamRanks(t){ const r = {};
+  divs(t).forEach(dv=>{ let rows = [];
+    if(hasLadder('t',t,dv)) rows = ladder('t',t,dv);
+    else { const st = t.stages.filter(S=>(S.div||'')===dv && S.ent==='teams' && (S.type==='rr'||S.type==='swiss')); const S = st.find(S=>results(S).length) || st[0]; if(S) rows = standings(S,t); }
+    rows.forEach(x=>{ if(x.pos) r[x.k] = x.pos; }); });
+  return r; }
 function pageTeams(){
   const t = T();
   if(!t.teams.length) return `<div class="card empty">No teams in this tournament.${VIEW?'':' Add them under <b>Setup › Teams</b>.'}</div>`;
   const cur = ui.team && t.teams.find(x=>x.id===ui.team); if(cur) return teamProfile(cur, t);
-  const all = t.teams.map(tm=>teamStats(tm,t)).sort((a,b)=>(a.div||'').localeCompare(b.div||'') || (b.w-b.l)-(a.w-a.l) || (b.gw-b.gl)-(a.gw-a.gl) || a.tm.name.localeCompare(b.tm.name));
+  const rk = teamRanks(t), E = hasElo(t) ? eloCols(t) : [];
+  const all = t.teams.map(tm=>{ const x = teamStats(tm,t); x.pos = x.place ? x.place.place : rk['t:'+tm.id] || null; x.ap = x.en ? Math.round(x.e/x.en) : null; return x; })
+    .sort((a,b)=>(a.div||'').localeCompare(b.div||'') || (a.pos||99)-(b.pos||99) || (b.w-b.l)-(a.w-a.l) || (b.gw-b.gl)-(a.gw-a.gl) || a.tm.name.localeCompare(b.tm.name));
   const groups = {}; all.forEach(x=>(groups[x.div] = groups[x.div]||[]).push(x));
-  const card = x => { const tm = x.tm;
-    return `<div class="tcard" data-act="team" data-v="${tm.id}" role="button" tabindex="0" title="Show ${esc(tm.name)}">
-      <div class="tchead">${teamBadge(tm)}<div class="tcname"><b title="${esc(tm.name)}">${esc(tm.name)}</b><span class="small muted">${tm.cap&&state.players[tm.cap]?'Captain: '+pnm(tm.cap):tm.members.length+' players'}</span></div><div class="tcrec" title="Series won and lost">${x.w}<i>–</i>${x.l}</div></div>
-      <div class="tcstats"><div><span>Maps</span><b>${x.gw}–${x.gl}</b></div><div><span>Map win</span><b>${pct(x.gw,x.gw+x.gl)}</b></div><div><span>Avg eAPM</span><b>${x.en?Math.round(x.e/x.en):'–'}</b></div></div>${hasElo(t)?`<div class="tcstats elo">${eloCols(t).map(k=>`<div><span>Avg ${LADDER[k]}</span><b>${eloAvg(tm.members,k)||'–'}</b></div>`).join('')}</div>`:''}
-      <div class="tcroster">${tm.members.filter(id=>state.players[id]).map(id=>`<span class="${id===tm.cap?'cap':''}">${pnm(id)}</span>`).join('')}</div></div>`; };
-  return Object.entries(groups).map(([dv,list])=>`${dv||Object.keys(groups).length>1?`<h2 class="sech">${esc(dv||'Other teams')}</h2>`:''}<div class="tgrid">${list.map(card).join('')}</div>`).join('');
+  const many = Object.keys(groups).length > 1;
+  const rng = (l, f) => { const v = l.map(f).filter(x=>x!=null); return v.length ? [Math.min(...v), Math.max(...v)] : [0,0]; };
+  const meter = (v,[lo,hi]) => v==null ? 0 : hi===lo ? 60 : Math.round(15 + 85*(v-lo)/(hi-lo));
+  return Object.entries(groups).map(([dv,list])=>{
+    const rE = E.map(k=>rng(list, x=>eloAvg(x.tm.members,k))), rA = rng(list, x=>x.ap), where = dv || 'the field';
+    const card = x => { const tm = x.tm, mw = x.gw+x.gl ? Math.round(100*x.gw/(x.gw+x.gl)) : null, ros = tm.members.filter(id=>state.players[id]);
+      const ini = nmShort(tm.name).replace(/[^A-Za-z0-9]/g,'').slice(0,2).toUpperCase();
+      return `<div class="ccard" data-act="team" data-v="${tm.id}" role="button" tabindex="0" aria-label="${esc(tm.name)}: ${x.w} series won, ${x.l} lost. Show team" style="--h:${bHue(tm.name)}">
+        <div class="cband"><span class="cwm" aria-hidden="true">${esc(ini)}</span>${x.pos?`<span class="cpos">${x.place?'finished ':''}${ord(x.pos)}</span>`:''}${teamBadge(tm,true)}
+          <div class="cnm"><b>${esc(nmShort(tm.name))}</b><small>${ros.length} players${tm.cap&&state.players[tm.cap]?' · captain '+esc(P(tm.cap).name):''}</small></div></div>
+        <div class="cscore"><div><b>${x.w}–${x.l}</b><small>Series</small></div><div><b>${x.gw}–${x.gl}</b><small>Maps</small></div><div>${formHtml('t:'+tm.id,t)}<small>Form</small></div></div>
+        <div class="cmeters">
+          <div><small>Map win</small>${abar(mw)}<b>${mw==null?'–':mw+'%'}</b></div>
+          ${E.map((k,i)=>{ const v = eloAvg(tm.members,k); return `<div><small>Avg ${eloShort(k)} ELO</small>${abar(meter(v,rE[i]),'acc')}<b>${v||'–'}</b></div>`; }).join('')}
+          <div><small>Avg eAPM</small>${abar(meter(x.ap,rA),'acc2')}<b>${x.ap==null?'–':x.ap}</b></div></div>
+        <div class="croster">${E.length?`<div class="crh"><span>Player</span><span>${E.map(eloShort).join(' / ')} ELO</span></div>`:''}${ros.map(id=>`<div><em class="anm">${pnm(id)}</em>${id===tm.cap?'<em class="acap" title="Captain">C</em>':''}<span>${E.map(k=>eloTxt(id,k)).join(' / ')}</span></div>`).join('')}</div></div>`; };
+    return `${dv||many?divHead(dv||'Other teams', `${list.length} teams`):''}<p class="small muted cnote">Bars compare each team with the rest of ${esc(where)}. Click a team for its full page.</p><div class="cgrid">${list.map(card).join('')}</div>`; }).join('');
+}
+/* Standings for one round-robin / Swiss stage: top-3 podium + table with a points race bar */
+function standBlock(S, g, t){
+  const sw = S.type==='swiss', tb = tbOf(S), nw = tb.includes('nw'), man = tb.includes('manual') && (!VIEW || g.some(rows=>rows.some(r=>r.man)));
+  const anyRes = results(S).length > 0;
+  const open = k => { const [kind,id] = k.split(':'); return kind==='t' ? ` data-act="tteam" data-v="${esc(id)}" title="Open ${esc(entName(k))}"` : kind==='p' ? ` data-act="tplayer" data-v="${esc(id)}" title="Open ${esc(entName(k))}"` : ''; };
+  const badge = k => k.startsWith('t:') && teamOf(t,k.slice(2)) ? teamBadge(teamOf(t,k.slice(2)), false) : bBadge(k);
+  const pod = r => `<div class="pod p${Math.min(r.pos,3)}"${open(r.k)} role="button" tabindex="0" style="--h:${bHue(entName(r.k))}"><span class="podpos">${ord(r.pos)}</span>${badge(r.k).replace('class="bdg','class="bdg big')}<b>${esc(nmShort(entName(r.k)))}</b>
+      <div class="podnums"><div><b>${r.pts}</b><small>Pts</small></div><div><b>${r.w}–${r.l}</b><small>Series</small></div><div><b>${r.gw}–${r.gl}</b><small>Maps</small></div></div>${formHtml(r.k,t)}</div>`;
+  const table = rows => { const maxP = Math.max(1, ...rows.map(r=>r.pts));
+    return `<div class="card cstand"><div class="tablewrap"><table class="nosorttab"><tr><th class="c">#</th><th>${S.ent==='teams'?'Team':'Player'}</th><th class="phx">Points race</th><th class="n">Pts</th><th class="n">Series</th><th class="n phx">Maps</th><th class="n" title="Map difference">+/-</th>${nw?'<th class="n phx" title="Neutral maps won">Neutral</th>':''}${sw?'<th class="n phx" title="Buchholz: sum of opponents\' points">Buch.</th>':''}${man?'<th class="n" title="Manual tiebreak: higher ranks first">Manual</th>':''}<th class="phx">Form</th></tr>
+      ${rows.map(r=>{ const md = r.gw-r.gl;
+        return `<tr class="${anyRes&&r.pos<=3?'top':''}"${open(r.k)}><td class="c"><span class="apos">${r.pos}</span></td><td><span class="ateam">${badge(r.k)}<b>${nmShort(entName(r.k))!==entName(r.k)?`<span class="tpre">${esc(entName(r.k).slice(0, entName(r.k).length-nmShort(entName(r.k)).length))}</span>`:''}${esc(nmShort(entName(r.k)))}</b></span></td>
+        <td class="race phx">${abar(Math.round(100*r.pts/maxP),'acc')}</td><td class="n"><b class="ptsn">${r.pts}</b></td><td class="n">${r.w}–${r.l}</td><td class="n phx">${r.gw}–${r.gl}</td><td class="n ${md>0?'pos':md<0?'neg':''}">${md>0?'+':''}${md}</td>${nw?`<td class="n phx">${r.nw}</td>`:''}${sw?`<td class="n phx">${r.bh}</td>`:''}${man?`<td class="n">${VIEW?r.man:`<input type="number" style="width:60px" data-act="manual" data-s="${S.id}" data-v="${r.k}" value="${r.man}" aria-label="Manual tiebreak for ${esc(entName(r.k))}">`}</td>`:''}<td class="phx">${formHtml(r.k,t)}</td></tr>`; }).join('')}</table></div>
+      <div class="small muted atb">Ties broken by: ${tb.filter(k=>k!=='manual'||man).map(k=>esc(TB[k])).join(' › ')}</div></div>`; };
+  return `<div class="sthead"><h3>${esc(S.name)}</h3><span class="small muted">${sw?'Swiss':'Round robin'}</span></div>` + g.map((rows,gi)=>`${g.length>1?`<h3 class="small" style="margin-top:8px">Group ${GL(gi)}</h3>`:''}${anyRes && rows.length>=3 ? `<div class="cpodium">${rows.slice(0,3).map(pod).join('')}</div>` : ''}${table(rows)}`).join('');
 }
 function teamProfile(tm, t){
   const x = teamStats(tm,t), ec = hasElo(t) ? eloCols(t) : [];
@@ -2778,7 +3012,8 @@ const avgOf = a => { a = a.filter(v=>v!=null && !isNaN(v)); return a.length ? a.
 function replayNums(list){ const st = list.map(x=>x.st).filter(Boolean), op = {};
   st.forEach(s=>{ if(s.opening) op[s.opening] = (op[s.opening]||0)+1; });
   return {n:st.length, eapm:avgOf(st.map(s=>s.eapm)), apm:avgOf(st.map(s=>s.apm)), feudal:avgOf(st.map(s=>tsec(s.feudal))), castle:avgOf(st.map(s=>tsec(s.castle))), imp:avgOf(st.map(s=>tsec(s.imp))),
-    tcIdle:avgOf(st.map(s=>s.idleC)), opening:(Object.entries(op).sort((a,b)=>b[1]-a[1])[0]||[])[0]||''}; }
+    tcIdle:avgOf(st.map(s=>s.castle?s.idleC:null)),   // only games where Castle was reached, like the Stats page (audit, 30 Nov)
+    opening:(Object.entries(op).sort((a,b)=>b[1]-a[1])[0]||[])[0]||''}; }
 const tile = (k,v,sub,txt) => `<div class="card stat ${txt?'txt':''}"><span>${k}</span><b title="${esc(String(v).replace(/<[^>]+>/g,''))}">${v}</b>${sub?`<i>${sub}</i>`:''}</div>`;
 const formStrip = list => `<span class="formrow">${list.map(x=>`<i class="${x.won?'W':'L'}" title="${esc((x.g.map||'Map')+' v '+sideName(x.sd[1-x.si]))}">${x.won?'W':'L'}</i>`).join('')}</span>`;
 const plLinks = p => p.pid ? `<div class="small"><a href="https://www.aoe2insights.com/user/${encodeURIComponent(p.pid)}/" target="_blank" rel="noopener">AoE2 Insights</a> · <a href="https://www.aoe2companion.com/players/${encodeURIComponent(p.pid)}" target="_blank" rel="noopener">aoe2companion</a></div>` : '';
@@ -2940,16 +3175,18 @@ const MET = [
   {k:'imp',    n:'Imperial reached',     f:s=>tsec(s.imp),     fmt:mmss},
   {k:'idleC',  n:'TC idle to Castle',  f:s=>s.castle?s.idleC:null, fmt:mmss},   // only games where Castle was clicked (otherwise it runs to the game's end and isn't comparable)
   {k:'tcIdle', n:'TC idle, whole game',f:s=>s.tcIdle,        fmt:mmss, hide:1},   // kept for data, not shown: only idle to Castle matters
-  {k:'flt',    n:'Avg float',          f:s=>s.flt,           fmt:v=>Math.round(v), sub:'banked resources'},
+  {k:'flt',    n:'Avg float',          f:s=>s.flt,           fmt:v=>Math.round(v), sub:'banked resources, median game', med:1},
   {k:'milPct', n:'Military focus',     f:s=>s.milPct,        fmt:v=>Math.round(v)+'%'},
   {k:'ecoPct', n:'Eco focus',          f:s=>s.ecoPct,        fmt:v=>Math.round(v)+'%'}];
 const REC_MIN = 15*60;   // single-game float / aggression records only count games of 15 min or more (short games skew them)
+/* median: one marathon game can't swamp a player's float (Jacob, audit 30 Nov) */
+const sxMed = v => { const s = [...v].sort((a,b)=>a-b), h = s.length>>1; return s.length%2 ? s[h] : (s[h-1]+s[h])/2; };
 const numOk = v => v!=null && v!=='' && !isNaN(v);
 /* one record per player per decided map */
 function sxRecs(gs){ const out = []; gs.forEach(x=>[0,1].forEach(si=>x.on[si].forEach(id=>{ if(!state.players[id]) return;
   out.push({id, x, si, won:x.g.w===si, s:(x.g.st||{})[id]||null, civ:x.civs[id]||''}); }))); return out; }
 function sxAgg(recs){ const o = {n:recs.filter(r=>r.s).length};
-  MET.forEach(m=>{ const v = recs.filter(r=>r.s).map(r=>m.f(r.s)).filter(numOk).map(Number); o[m.k] = v.length ? (m.max ? Math.max(...v) : v.reduce((a,b)=>a+b,0)/v.length) : null; });
+  MET.forEach(m=>{ const v = recs.filter(r=>r.s).map(r=>m.f(r.s)).filter(numOk).map(Number); o[m.k] = v.length ? (m.max ? Math.max(...v) : m.med ? sxMed(v) : v.reduce((a,b)=>a+b,0)/v.length) : null; });
   const op = {}; recs.forEach(r=>{ if(r.s&&r.s.opening) op[r.s.opening] = (op[r.s.opening]||0)+1; }); o.opening = (Object.entries(op).sort((a,b)=>b[1]-a[1])[0]||[])[0]||'';
   return o; }
 const sxVal = (o,m) => o && numOk(o[m.k]) ? m.fmt(o[m.k]) : '–';
@@ -2960,16 +3197,35 @@ function sxLen(list){ const L = list.filter(o=>o.x.len!=null), all = L.map(o=>o.
 function sxLenTiles(L){ return tile('Avg game', mmss(L.avg)) + tile('Shortest', mmss(L.min)) + tile('Longest', mmss(L.max))
   + (L.side ? tile('Avg win', mmss(L.win)) + tile('Avg loss', mmss(L.loss)) : ''); }
 function sxRepTiles(o){ return MET.filter(m=>!m.hide).map(m=>tile(m.n, sxVal(o,m), m.sub||'')).join('') + tile('Usual opening', o&&o.opening?esc(o.opening):'–', '', 1); }
-/* openings: overall and by map, from player-game records */
-function sxOpen(recs){ const op = {}, byMap = {};
-  recs.forEach(r=>{ const o = r.s && r.s.opening; if(!o) return; const e = op[o] = op[o]||{n:0,w:0,maps:{}}; e.n++; if(r.won) e.w++; const mp = r.x.g.map||'?'; e.maps[mp] = (e.maps[mp]||0)+1;
-    const b = byMap[mp] = byMap[mp]||{}; b[o] = (b[o]||0)+1; });
-  return {op:Object.entries(op).sort((a,b)=>b[1].n-a[1].n), byMap:Object.entries(byMap).sort((a,b)=>Object.values(b[1]).reduce((x,y)=>x+y,0)-Object.values(a[1]).reduce((x,y)=>x+y,0))}; }
-function sxOpenCards(recs){ const {op, byMap} = sxOpen(recs), none = '<div class="muted small">No replays yet.</div>';
-  const t1 = op.length ? `<div class="tablewrap"><table><tr><th>Opening</th><th class="n">Used</th><th class="n">W–L</th><th class="n">Win %</th><th>Most on</th></tr>${op.map(([k,e])=>{ const mm = Object.entries(e.maps).sort((a,b)=>b[1]-a[1])[0];
-    return `<tr><td>${esc(k)}</td><td class="n">${e.n}</td><td class="n">${e.w}–${e.n-e.w}</td><td class="n">${pct(e.w,e.n)}</td><td class="small">${mm?esc(mm[0]):''}</td></tr>`; }).join('')}</table></div>` : none;
-  const t2 = byMap.length ? `<div class="tablewrap"><table><tr><th>Map</th><th>Openings used</th></tr>${byMap.map(([mp,o])=>`<tr><td>${esc(mp)}</td><td class="small">${Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`${esc(k)} <span class="muted">×${n}</span>`).join(', ')}</td></tr>`).join('')}</table></div>` : none;
-  return `<div class="grid g2"><div class="card"><h3>Openings</h3>${t1}</div><div class="card"><h3>Openings by map</h3>${t2}</div></div>`; }
+/* openings: overall, and the most common ones by map / position / player (Jacob, 25 Nov).
+   Position = Flank / Pocket, worked out by the game finder from where each player starts (st.pos; teams of 3+).
+   Games parsed before 25 Nov have no position until Setup › Event › Re-parse replays is run. */
+const sxPos = r => (r.s && r.s.pos) || (r.x.on && r.x.on[r.si] && r.x.on[r.si].length<=2 ? r.x.on[r.si].length+'v'+r.x.on[r.si].length : 'Not known yet');
+function sxOpen(recs){ const op = {};
+  recs.forEach(r=>{ const o = r.s && r.s.opening; if(!o) return; const e = op[o] = op[o]||{n:0,w:0,maps:{},pos:{}}; e.n++; if(r.won) e.w++; const mp = r.x.g.map||'?'; e.maps[mp] = (e.maps[mp]||0)+1;
+    const ps = sxPos(r); e.pos[ps] = (e.pos[ps]||0)+1; });
+  return {op:Object.entries(op).sort((a,b)=>b[1].n-a[1].n)}; }
+/* group -> {n, w, ops:{opening:{n,w}}} */
+function sxOpenBy(recs, key){ const g = {};
+  recs.forEach(r=>{ const o = r.s && r.s.opening; if(!o) return; const k = key(r); if(!k) return; const e = g[k] = g[k]||{n:0,ops:{}, pos:{}}; e.n++;
+    const q = e.ops[o] = e.ops[o]||{n:0,w:0}; q.n++; if(r.won) q.w++; const ps = sxPos(r); e.pos[ps] = (e.pos[ps]||0)+1; });
+  return Object.entries(g).sort((a,b)=>b[1].n-a[1].n || String(a[0]).localeCompare(String(b[0]))); }
+const SX_POS_ORDER = ['Flank','Pocket','1v1','2v2','Not known yet'];
+function sxOpenCards(recs, noPlayer){ const {op} = sxOpen(recs), none = '<div class="muted small">No replays yet.</div>';
+  const t1 = op.length ? `<div class="tablewrap"><table><tr><th>Opening</th><th class="n">Used</th><th class="n">W–L</th><th class="n">Win %</th><th>Most on</th><th>Most as</th></tr>${op.map(([k,e])=>{ const mm = Object.entries(e.maps).sort((a,b)=>b[1]-a[1])[0], mp = Object.entries(e.pos).filter(x=>x[0]==='Flank'||x[0]==='Pocket').sort((a,b)=>b[1]-a[1])[0];
+    return `<tr><td>${esc(k)}</td><td class="n">${e.n}</td><td class="n">${e.w}–${e.n-e.w}</td><td class="n">${pct(e.w,e.n)}</td><td class="small">${mm?esc(mm[0]):''}</td><td class="small">${mp?`${esc(mp[0])} <span class="muted">${pct(mp[1],e.n)}</span>`:''}</td></tr>`; }).join('')}</table></div>` : none;
+  const views = [['map','By map'],['pos','By position']].concat(noPlayer?[]:[['player','By player']]);
+  let v = ui.sxob || 'map'; if(!views.some(x=>x[0]===v)) v = 'map';
+  let rows = v==='map' ? sxOpenBy(recs, r=>r.x.g.map||'?') : v==='pos' ? sxOpenBy(recs, sxPos) : sxOpenBy(recs, r=>r.id);
+  if(v==='pos') rows.sort((a,b)=>SX_POS_ORDER.indexOf(a[0])-SX_POS_ORDER.indexOf(b[0]));
+  const name = k => v==='player' ? (state.players[k] ? `<a href="#" data-act="tplayer" data-v="${esc(k)}">${esc(P(k).name)}</a>` : esc(k)) : esc(k);
+  const usualPos = e => { const x = Object.entries(e.pos).filter(y=>y[0]==='Flank'||y[0]==='Pocket').sort((a,b)=>b[1]-a[1])[0]; return x ? `${esc(x[0])} <span class="muted">${pct(x[1],e.n)}</span>` : '–'; };
+  const top = e => Object.entries(e.ops).sort((a,b)=>b[1].n-a[1].n||b[1].w-a[1].w);
+  const t2 = rows.length ? `<div class="tablewrap"><table class="sxob"><tr><th>${v==='map'?'Map':v==='pos'?'Position':'Player'}</th><th class="n">Games</th><th>Most common</th><th class="n">Share</th><th class="n">Win %</th>${v==='player'?'<th>Usual position</th>':''}<th class="phx">Also</th></tr>${rows.map(([k,e])=>{ const t = top(e), f = t[0];
+      return `<tr><td>${name(k)}</td><td class="n">${e.n}</td><td><b>${esc(f[0])}</b></td><td class="n">${pct(f[1].n,e.n)}</td><td class="n">${pct(f[1].w,f[1].n)}</td>${v==='player'?`<td class="small">${usualPos(e)}</td>`:''}<td class="small phx">${t.slice(1,4).map(([o,q])=>`${esc(o)} <span class="muted">×${q.n}</span>`).join(', ')||'–'}</td></tr>`; }).join('')}</table></div>` : none;
+  const seg = `<div class="seg" role="group" aria-label="Group openings">${views.map(([k,n])=>`<button data-act="sxob" data-v="${k}" aria-pressed="${v===k}" class="${v===k?'on':''}">${n}</button>`).join('')}</div>`;
+  const posNote = recs.some(r=>r.s && r.s.opening && !r.s.pos && sxPos(r)==='Not known yet') ? ' Some games have no position yet: an organiser can run Setup › Event › Re-parse replays.' : '';
+  return `<div class="card"><h3>Openings</h3>${t1}</div><div class="card"><h3>Most common openings</h3>${seg}<div class="small muted" style="margin:6px 0">Win % is for the most common opening. Flank and pocket come from where each player starts (team games of 3 or more).${posNote}</div>${t2}</div>`; }
 function sxCivRank(recs){ const c = {}; recs.forEach(r=>{ if(!r.civ) return; const e = c[r.civ] = c[r.civ]||{n:0,w:0}; e.n++; if(r.won) e.w++; }); const e = Object.entries(c);
   const by = f => e.slice().sort(f)[0] || null;
   return {all:e, most:by((a,b)=>b[1].n-a[1].n||b[1].w-a[1].w), best:by((a,b)=>b[1].w-a[1].w||(a[1].n-a[1].w)-(b[1].n-b[1].w)), worst:by((a,b)=>(b[1].n-b[1].w)-(a[1].n-a[1].w)||a[1].w-b[1].w)}; }
@@ -2978,7 +3234,7 @@ function sxCivRank(recs){ const c = {}; recs.forEach(r=>{ if(!r.civ) return; con
 function sxPlayerCards(id, t, mine){
   const recs = mine.map(g=>({id, x:g, si:g.si, won:g.won, s:g.st, civ:g.civs[id]||''})), o = sxAgg(recs), L = sxLen(mine.map(g=>({x:g, won:g.won})));
   return `<div class="card"><h3>Replay averages</h3><div class="small muted">${o.n ? `From ${o.n} game${o.n>1?'s':''} with a replay. Peak eAPM is the busiest single minute.` : 'Fills in from each game\'s replay.'}</div><div class="statrow in">${sxRepTiles(o)}</div></div>
-    <div class="card"><h3>Game lengths</h3><div class="statrow in">${sxLenTiles(L)}</div></div>${sxOpenCards(recs)}`; }
+    <div class="card"><h3>Game lengths</h3><div class="statrow in">${sxLenTiles(L)}</div></div>${sxOpenCards(recs, 1)}`; }
 /* team page */
 function sxTeamCards(tm, t){
   const k = 't:'+tm.id, gs = mapGames(t).filter(x=>x.sd[0].includes(k)||x.sd[1].includes(k));
@@ -3012,7 +3268,7 @@ function pageStats(){
   const award = (title, k, low, fmt) => { const c = q.filter(p=>numOk(p.o[k])).sort((a,b)=>low?a.o[k]-b.o[k]:b.o[k]-a.o[k])[0];
     return c ? tile(title, fmt(c.o[k]), `${pnm(c.id)} · ${c.o.n} game${c.o.n>1?'s':''}`) : dash(title); };
   const awards = [award('Highest avg eAPM','eapm',0,v=>Math.round(v)), award('Highest peak eAPM','peak',0,v=>Math.round(v)), award('Lowest avg eAPM','eapm',1,v=>Math.round(v)),
-    award('Lowest avg TC idle to Castle','idleC',1,mmss), award('Lowest avg float','flt',1,v=>Math.round(v)), award('Highest avg float','flt',0,v=>Math.round(v)),
+    award('Lowest avg TC idle to Castle','idleC',1,mmss), award('Lowest float (median game)','flt',1,v=>Math.round(v)), award('Highest float (median game)','flt',0,v=>Math.round(v)),
     award('Most military-focused','milPct',0,v=>Math.round(v)+'%'), award('Most eco-focused','ecoPct',0,v=>Math.round(v)+'%')].join('');
   const rec1 = (title, f, low, fmt) => { const c = recs.filter(r=>r.s).map(r=>({r, v:f(r.s)})).filter(o=>numOk(o.v)).sort((a,b)=>low?a.v-b.v:b.v-a.v)[0];
     return c ? tile(title, fmt(c.v), `${pnm(c.r.id)} · ${esc(c.r.x.g.map||'')}`) : dash(title); };
@@ -3042,10 +3298,10 @@ function pageStats(){
       ['Avg game', mmss(L.avg), timedAll.length?`longest ${mmss(L.max)}`:'no games yet'], ['Avg eAPM', sxVal(o,MET[0]), o.n?`${o.n} player-games`:'from replays'], ['Avg Feudal', sxVal(o,MET[3]), o.castle!=null?`Castle ${mmss(o.castle)}`:'click time']].concat((()=>{ const pt = predTile(t), m = /<b[^>]*>([^<]*)<\/b>/.exec(pt); return m ? [['Predictions', m[1], 'favourite won the match']] : []; })())
     .map(([k,v,sub])=>`<div><span>${k}</span><b>${v}</b><i>${sub}</i></div>`).join('')}</div>`;
   const board = (title, k, low, fmt, note) => { const rw = q.filter(p=>numOk(p.o[k])).sort((a,b)=>low?a.o[k]-b.o[k]:b.o[k]-a.o[k]).slice(0,5), vals = rw.map(p=>p.o[k]), mx = Math.max(...vals), mn = Math.min(...vals);
-    return `<div class="card sxboard"><h3>${title}</h3>${note?`<div class="small muted">${note}</div>`:''}${rw.length?`<ol>${rw.map((p,i)=>{ const v = p.o[k], w = mx>0 ? v/mx*100 : 0, tm = teamOfP(p.id);
+    return `<div class="card sxboard"><h3>${title}</h3>${note?`<div class="small muted">${note}</div>`:''}${rw.length?`<ol>${rw.map((p,i)=>{ const v = p.o[k], w = low ? (v>0 ? mn/v*100 : 100) : (mx>0 ? v/mx*100 : 0),   /* lowest-is-best boards: leader gets the full bar (was the shortest). 30 Nov */ tm = teamOfP(p.id);
       return `<li class="${i===0?'lead':''}"><span class="rk">${i+1}</span><div class="who">${pl(p.id)}${tm?`<span class="sxtm">${esc(tm.name)}</span>`:isFillIn(p.id,t)?`<span class="sxtm">Fill-in</span>`:''}</div><b>${fmt(v)}</b><span class="bar" style="--w:${Math.max(8,w).toFixed(0)}%"></span></li>`; }).join('')}</ol>`:'<div class="muted small sxnone">No games yet.</div>'}</div>`; };
   const boards = [board('Highest eAPM','eapm',0,v=>Math.round(v),'average effective actions per minute'), board('Fastest Feudal','feudal',1,mmss,'average time reached'), board('Fastest Castle','castle',1,mmss,'average time reached'), board('Fastest Imperial','imp',1,mmss,'average time reached'),
-    board('Least TC idle','idleC',1,mmss,'average idle before the Castle Age click'), board('Lowest float','flt',1,v=>Math.round(v),'average banked resources'), board('Most aggressive','milPct',0,v=>Math.round(v)+'%','average share of military actions'), board('Most eco-focused','ecoPct',0,v=>Math.round(v)+'%','average share of economy actions')].join('');
+    board('Least TC idle','idleC',1,mmss,'average idle before the Castle Age click'), board('Lowest float','flt',1,v=>Math.round(v),'median game\'s average banked resources'), board('Most aggressive','milPct',0,v=>Math.round(v)+'%','average share of military actions'), board('Most eco-focused','ecoPct',0,v=>Math.round(v)+'%','average share of economy actions')].join('');
   const recCard = (title, f, low, fmt, minLen) => { const c = recs.filter(x=>x.s && (!minLen || (x.x.len||0)>=minLen)).map(x=>({r:x, v:f(x.s)})).filter(x=>numOk(x.v)).sort((a,b)=>low?a.v-b.v:b.v-a.v)[0];
     if(!c) return `<div class="sxrec none"><span class="lbl">${title}</span><b>–</b><i>no games yet</i></div>`; const x = c.r.x, live_ = typeof LIVE!=='undefined' && LIVE && x.g.mid;
     return `<div class="sxrec" ${live_?`data-act="gstats" data-mid="${esc(x.g.mid)}" title="Open game stats"`:''}><span class="lbl">${title}</span>${live_?`<button class="sxrecv" data-act="gstats" data-mid="${esc(x.g.mid)}" aria-label="${esc(title)} ${esc(String(fmt(c.v)))}, open game stats">${fmt(c.v)}</button>`:`<b>${fmt(c.v)}</b>`}<div>${pl(c.r.id)}</div><i>${esc(x.g.map||'')} · ${sideNameH(x.sd[0])} v ${sideNameH(x.sd[1])}</i></div>`; };
@@ -3057,8 +3313,10 @@ function pageStats(){
       return `<div class="sxbr" title="${esc(c)}: ${e.w}–${e.n-e.w}${by&&state.players[by[0]]?', most by '+esc(P(by[0]).name):''}"><span class="nm">${esc(c)}</span><span class="track"><span style="width:${(e.n/cmx*100).toFixed(0)}%;background:color-mix(in srgb,var(--win-bg) ${Math.round(wr*100)}%,var(--loss))"></span></span><span class="c">${e.n}</span><span class="c">${pct(e.w,e.n)}</span></div>`; }).join('')}</div>`:'<div class="muted small sxnone">No games yet.</div>'}</div>`;
   const mapBars = `<div class="card"><h3>Maps</h3><div class="small muted">Games played and average length.</div>${maps.length?`<div class="sxbars"><div class="sxbr sxbh"><span></span><span></span><span class="c">Games</span><span class="c">Avg length</span></div>${maps.map(([k,e])=>`<div class="sxbr" title="${esc(k)}: shortest ${e.len.length?mmss(Math.min(...e.len)):'–'}, longest ${e.len.length?mmss(Math.max(...e.len)):'–'}"><span class="nm">${esc(k)}</span><span class="track"><span style="width:${(e.n/mmx*100).toFixed(0)}%"></span></span><span class="c">${e.n}</span><span class="c">${e.len.length?mmss(avgOf(e.len)):'–'}</span></div>`).join('')}</div>`:'<div class="muted small sxnone">No games yet.</div>'}</div>`;
   /* heatmap: each replay column tinted by how the player ranks against the field */
-  const LOW = {feudal:1, castle:1, imp:1, idleC:1, flt:1}, rngs = {}; pcols.forEach(i=>{ const k = MET[i].k, v = prow.map(p=>p.o[k]).filter(numOk).map(Number); rngs[k] = v.length>1 ? [Math.min(...v), Math.max(...v)] : null; });
-  const heat = (k, v) => { const R = rngs[k]; if(!R || !numOk(v) || R[1]===R[0] || k==='ecoPct' || k==='milPct') return ''; let f = (v-R[0])/(R[1]-R[0]); if(LOW[k]) f = 1-f;
+  const LOW = {feudal:1, castle:1, imp:1, idleC:1, flt:1}, rngs = {}; pcols.forEach(i=>{ const k = MET[i].k, v = prow.map(p=>p.o[k]).filter(numOk).map(Number); rngs[k] = v.length>1 ? v.sort((a,b)=>a-b) : null; });
+  /* percentile rank (ties share the middle rank), so one extreme player no longer pushes the whole column green or red. Jacob, 30 Nov */
+  const heat = (k, v) => { const R = rngs[k]; if(!R || !numOk(v) || R[0]===R[R.length-1] || k==='ecoPct' || k==='milPct') return ''; v = +v;
+    const lo = R.filter(x=>x<v).length, eq = R.filter(x=>x===v).length; let f = (lo + (eq-1)/2)/(R.length-1); if(LOW[k]) f = 1-f;
     return ` style="background:color-mix(in srgb,${f>=.5?'var(--win-bg)':'var(--loss)'} ${Math.round(Math.abs(f-.5)*2*50)}%,transparent)"`; };
   return `${none?`<div class="note statsnote" role="status"><b>No games played yet${sd?' in '+esc(sd):''}.</b> These stats fill in automatically as games are played and confirmed.</div>`:''}${seg}
     <h2 class="sech">${scope}</h2>${hero}
@@ -3070,6 +3328,7 @@ function pageStats(){
     ${divRows?`<div class="card"><h3>Divisions</h3><div class="tablewrap"><table><tr><th>Division</th><th class="n">Maps</th><th class="n">Avg eAPM</th><th class="n">Feudal</th><th class="n">Castle</th><th class="n">TC idle to Castle</th><th class="n">Float</th><th class="n">Avg game</th></tr>${divRows}</table></div></div>`:''}
     ${t.teams.length?`<div class="card"><h3>Teams</h3><div class="small muted">Click a team for its page.</div><div class="tablewrap"><table><tr><th>Team</th><th class="n">Maps W–L</th><th class="n">eAPM</th><th class="n">Feudal</th><th class="n">Castle</th><th class="n">TC idle to Castle</th><th class="n">Float</th><th class="n">Mil focus</th><th class="n">Avg game</th><th>Most used civ</th><th>Best civ</th></tr>${teamRows}</table></div></div>`:''}
     ${sxOpenCards(recs)}
+    ${bcCard(all, dvs, sd)}
     <h2 class="sech">Players</h2><div class="card"><div class="small muted">Click a player for their full stats. Green = better than the field, red = worse. ${ec.length?esc(eloNote()):''}</div><div class="tablewrap"><table><tr><th>Player</th>${ec.map(k=>`<th class="n">${LADDER[k]}</th>`).join('')}<th class="n">Maps W–L</th><th class="n">Win %</th>${pcols.map(i=>`<th class="n">${MET[i].n}</th>`).join('')}<th>Usual opening</th></tr>
       ${prow.map(p=>`<tr style="cursor:pointer" data-act="tplayer" data-v="${p.id}"><td>${chip('p:'+p.id,t)}</td>${ec.map(k=>`<td class="n">${eloTxt(p.id,k)}</td>`).join('')}<td class="n">${p.w}–${p.n-p.w}</td><td class="n">${pct(p.w,p.n)}</td>${pcols.map(i=>`<td class="n"${heat(MET[i].k,p.o[MET[i].k])}>${sxVal(p.o,MET[i])}</td>`).join('')}<td class="small">${esc(p.o.opening||'–')}</td></tr>`).join('')}</table></div></div>`;
 }
@@ -3093,6 +3352,116 @@ function sxSeries(t, sd){
       <span class="gsbtn">${nSt?`${nSt} with stats `:''}<b aria-hidden="true">${on?'▴':'▾'}</b></span></div>
       ${on?`<div class="sxmb">${matchView(S,m)}${predHtml(S,m)}<div class="sxmlink"><button class="sm" data-act="sxfx" data-s="${esc(S.id)}" data-m="${esc(m.id)}">Open in Fixtures ›</button></div></div>`:''}</div>`; };
   return `<div class="sxms-list">${show.map(row).join('')}</div>${all ? '' : `<div class="sxmore"><button class="sm" data-act="sxall">Show all ${list.length} fixtures</button></div>`}`;
+}
+/* ---------- Build comparison (Jacob, 26 Nov): how groups of players play an age span, side by side ----------
+   Groups: flanks of each division, pockets of each division, flank v pocket, or division v division.
+   Age span: Dark, Dark + Feudal, Dark + Feudal + Castle (each player's own age-up times).
+   Data: st.bo from the game finder (bo_detail.py), per player per game:
+     w.D / w.F / w.C = one age each: v = average villagers on [food, wood, gold, stone, unknown] (estimate),
+       ve = same at the end of the age, vn = villagers trained by the end, fm = farms placed,
+       u = army trained [Archery Range, Barracks, Stable], i = {A/B/S: [buildings used, seconds in use, seconds idle]},
+       full = 1 when the player reached the end of that age (only those count, so short games don't skew it)
+     t['10'|'15'|'20'] = by the clock: vn, fm, u, v.   e = {tech id: first click, s} for economy upgrades.
+   Games parsed before 26 Nov have no bo until Setup › Event › Re-parse replays is run. */
+const BC_SPANS = [['D','Dark',['D'],'feudal'], ['F','Dark + Feudal',['D','F'],'castle'], ['C','Dark + Feudal + Castle',['D','F','C'],'imp']];
+const BC_AGE = {D:'Dark', F:'Feudal', C:'Castle'};
+const BC_ECO = [[22,'Loom'],[202,'Double-Bit Axe'],[14,'Horse Collar'],[213,'Wheelbarrow'],[55,'Gold Mining'],[203,'Bow Saw'],[13,'Heavy Plow'],[278,'Stone Mining'],[249,'Hand Cart'],[221,'Two-Man Saw'],[12,'Crop Rotation'],[182,'Gold Shaft Mining'],[279,'Stone Shaft Mining']];
+const BC_BLD = [['A','Archery Range','archers, skirms'], ['B','Barracks','infantry'], ['S','Stable','cavalry']];
+const BC_RES = [['Food','#d9534f'],['Wood','#5fa85a'],['Gold','#e0b73c'],['Stone','#9aa0a6']];
+const bcNum = v => v!=null && !isNaN(v);
+const bcAvg = a => { a = a.filter(bcNum); return a.length ? a.reduce((x,y)=>x+y,0)/a.length : null; };
+
+/* one player-game for the chosen span, or null when it has no build data / the player didn't finish the span */
+function bcRec(r, span){ const bo = r.s && r.s.bo; if(!bo || !bo.w) return null;
+  const sp = BC_SPANS.find(x=>x[0]===span), ks = sp[2].filter(k=>bo.w[k]); if(!ks.length) return null;
+  const last = bo.w[ks[ks.length-1]]; if(!last.full) return null;
+  const end = tsec(r.s[sp[3]]); const o = {end, vn:last.vn, fm:0, u:[0,0,0], i:{}, ages:{}, eco:{}};
+  ks.forEach(k=>{ const w = bo.w[k]; o.fm += w.fm||0; (w.u||[]).forEach((n,j)=>{ o.u[j] += n||0; });
+    Object.entries(w.i||{}).forEach(([b,x])=>{ const e = o.i[b] = o.i[b]||{n:0,act:0,idle:0}; e.n = Math.max(e.n, x[0]||0); e.act += x[1]||0; e.idle += x[2]||0; });
+    o.ages[k] = {v:w.v, ve:w.ve}; });
+  BC_ECO.forEach(([id])=>{ const s = (bo.e||{})[id]; o.eco[id] = bcNum(s) && (end==null || s<=end) ? s : null; });
+  return o; }
+
+/* the groups to compare for the chosen view */
+function bcGroups(recs, view, dvs){ const pos = r => r.s && r.s.pos, dv = r => r.x.S.div||'';
+  const G = (label, f) => ({label, recs:recs.filter(f)});
+  if(view==='flank' || view==='pocket'){ const P_ = view==='flank'?'Flank':'Pocket'; return dvs.map(d=>G(`${d} ${P_.toLowerCase()}s`, r=>pos(r)===P_ && dv(r)===d)); }
+  if(view==='div') return dvs.map(d=>G(d, r=>dv(r)===d));
+  return [G('Flanks', r=>pos(r)==='Flank'), G('Pockets', r=>pos(r)==='Pocket')]; }
+
+function bcCard(all, dvs, sd){
+  const t = T(), recs0 = sxRecs(all).filter(r=>r.s && r.s.bo), multi = dvs.length > 1 && !sd;
+  const views = multi ? [['flank','Flank v flank'],['pocket','Pocket v pocket'],['pos','Flank v pocket'],['div','Division v division']] : [['pos','Flank v pocket']];
+  let view = ui.bcv || views[0][0]; if(!views.some(x=>x[0]===view)) view = views[0][0];
+  const span = BC_SPANS.some(x=>x[0]===ui.bcs) ? ui.bcs : 'F', sp = BC_SPANS.find(x=>x[0]===span);
+  const seg = (act, list, cur, label) => `<div class="seg bcseg" role="group" aria-label="${label}">${list.map(([k,n])=>`<button data-act="${act}" data-v="${k}" aria-pressed="${cur===k}" class="${cur===k?'on':''}">${n}</button>`).join('')}</div>`;
+  const head = `<h2 class="sech">Build comparison</h2><div class="small muted" style="margin:-6px 0 10px">How groups of players play each age, side by side${sd?` in ${esc(sd)}`:''}. A player-game counts once that player reached the end of the span. Flank and pocket come from start positions (team games of 3 or more).</div>`;
+  const recsS = (sd ? recs0.filter(r=>(r.x.S.div||'')===sd) : recs0);
+  if(!recsS.length) return head + `<div class="card"><div class="muted small">No build data yet. It comes from the replays once the game finder is updated; an organiser can then run Setup › Event › Re-parse replays for games already confirmed.</div></div>`;
+  const groups = bcGroups(recsS, view, dvs).map(g=>({...g, b:g.recs.map(r=>({r, o:bcRec(r, span)})).filter(x=>x.o)}));
+  const two = groups.length===2 && groups.every(g=>g.b.length);
+  /* metric rows: [label, f(o) -> number, fmt, lower-is-quicker flag for wording, unit word, min sample] */
+  const fmtN = v => bcNum(v) ? (Math.abs(v)>=10 ? Math.round(v) : (Math.round(v*10)/10)) : '–';
+  const fmtT = v => bcNum(v) ? mmss(Math.round(v)) : '–', fmtP = v => bcNum(v) ? Math.round(v)+'%' : '–';
+  const mean = (g, f) => { const v = g.b.map(x=>f(x.o)).filter(bcNum); return {v:bcAvg(v), n:v.length}; };
+  const rows = [];
+  rows.push({sec:'Timing'});
+  rows.push({k:'end', n:`${['Feudal','Castle','Imperial'][BC_SPANS.indexOf(sp)]} reached`, f:o=>o.end, fmt:fmtT, kind:'time'});
+  rows.push({sec:'Economy'});
+  rows.push({k:'vn', n:'Villagers trained', sub:'by the end of the span', f:o=>o.vn, fmt:fmtN, kind:'n', word:'villagers'});
+  rows.push({k:'fm', n:'Farms placed', f:o=>o.fm, fmt:fmtN, kind:'n', word:'farms'});
+  rows.push({sec:'Army and buildings'});
+  BC_BLD.forEach(([b,nm,what],j)=>{ rows.push({k:'u'+b, n:`${nm} units`, sub:what, f:o=>o.u[j], fmt:fmtN, kind:'n', word:`${nm} units`});
+    rows.push({k:'i'+b, n:`${nm} idle`, sub:'share of time since built', f:o=>o.i[b]&&o.i[b].act>0 ? 100*o.i[b].idle/o.i[b].act : null, fmt:fmtP, kind:'rel', word:`${nm} idle time`}); });
+  rows.push({sec:'Economy upgrades', note:'first click; % = how many got it within the span'});
+  BC_ECO.forEach(([id,nm])=>{ rows.push({k:'e'+id, n:nm, f:o=>o.eco[id], fmt:fmtT, kind:'time', word:nm, got:o=>o.eco[id]!=null}); });
+  /* computed cells */
+  const cells = rows.map(rw=>rw.sec ? rw : {...rw, g:groups.map(g=>{ const m = mean(g, rw.f); if(rw.got) m.share = g.b.length ? m.n/g.b.length : null; return m; })});
+  const keep = cells.filter(rw=>rw.sec || rw.g.some(m=>m.n));
+  const diff = rw => { if(!two || rw.sec) return null; const [a,b] = rw.g; if(!bcNum(a.v) || !bcNum(b.v) || a.n<2 || b.n<2) return null;
+    const d = b.v-a.v; if(rw.kind==='time') return {d, txt: Math.abs(d)<5 ? 'same' : `${mmss(Math.round(Math.abs(d)))} ${d<0?'earlier':'later'}`, size: Math.abs(d)<20 ? 0 : Math.abs(d)/Math.max(a.v,60)};
+    // idle shares: relative ("25% less") once both are big enough to mean it, else percentage points
+    if(rw.kind==='rel'){ if(Math.abs(d)<1) return {d, txt:'same', size:0}; const r = Math.min(a.v,b.v)>=5 ? d/a.v : null;
+      return {d, txt: r==null ? `${Math.round(Math.abs(d))} pts ${d<0?'less':'more'}` : `${Math.round(Math.abs(r)*100)}% ${d<0?'less':'more'}`, size: Math.abs(d)<3 ? 0 : Math.abs(r!=null?r:d/100*3)}; }
+    // counts: needs at least 1 whole unit/villager/farm of difference to be called out
+    const r = a.v ? Math.abs(d/a.v) : (d?1:0); return {d, txt: Math.abs(d)<0.05 ? 'same' : `${d>0?'+':'−'}${fmtN(Math.abs(d))}`, size: Math.abs(d)<1 ? 0 : r}; };
+  /* the biggest differences, written out (two groups only) */
+  let sum = '';
+  if(two){ const [A,B] = groups; const L = rw => rw.g;
+    const ds = keep.filter(rw=>!rw.sec).map(rw=>({rw, x:diff(rw)})).filter(o=>o.x && o.x.txt!=='same' && o.x.size>=0.15).sort((a,b)=>b.x.size-a.x.size).slice(0,6);
+    const line = ({rw,x}) => { const who = esc(B.label);
+      if(rw.kind==='time') return rw.k==='end' ? `${who} reach ${rw.n.split(' ')[0]} <b>${x.txt}</b>` : `${who} get <b>${esc(rw.n)} ${x.txt}</b>${rw.g[1].share!=null&&rw.g[0].share!=null&&Math.abs(rw.g[1].share-rw.g[0].share)>=.2?` (${Math.round(rw.g[1].share*100)}% get it, v ${Math.round(rw.g[0].share*100)}%)`:''}`;
+      if(rw.kind==='rel') return `${who} have <b>${x.txt} ${esc(rw.word)}</b> (${fmtP(rw.g[1].v)} v ${fmtP(rw.g[0].v)})`;
+      return `${who} have <b>${fmtN(Math.abs(x.d))} ${x.d>0?'more':'fewer'} ${esc(rw.word)}</b> (${fmtN(rw.g[1].v)} v ${fmtN(rw.g[0].v)})`; };
+    sum = ds.length ? `<div class="bcsum"><b class="bcsumh">Biggest differences, ${esc(B.label)} compared with ${esc(A.label)}</b><ul>${ds.map(o=>`<li>${line(o)}</li>`).join('')}</ul></div>` : ''; }
+  const nTxt = g => `${g.b.length} player-game${g.b.length===1?'':'s'}`;
+  const th = `<tr><th>${esc(sp[1])}</th>${groups.map(g=>`<th class="n">${esc(g.label)}<div class="small muted bcn">${nTxt(g)}</div></th>`).join('')}${two?'<th class="n">Difference</th>':''}</tr>`;
+  const body = keep.map(rw=>{ if(rw.sec) return `<tr class="bcsec"><td colspan="${groups.length+1+(two?1:0)}">${esc(rw.sec)}${rw.note?` <span class="muted small">${esc(rw.note)}</span>`:''}</td></tr>`;
+    const x = diff(rw);
+    return `<tr><td>${esc(rw.n)}${rw.sub?` <span class="muted small">${esc(rw.sub)}</span>`:''}</td>${rw.g.map(m=>`<td class="n">${rw.fmt(m.v)}${m.share!=null?` <span class="muted small">${Math.round(m.share*100)}%</span>`:''}</td>`).join('')}${two?`<td class="n${x&&x.size>=0.15&&x.txt!=='same'?' bcbig':''}">${x?x.txt:'–'}</td>`:''}</tr>`; }).join('');
+  const table = `<div class="tablewrap"><table class="bctab nosorttab">${th}${body}</table></div>`;
+  /* villagers per resource, per age in the span */
+  const vbar = v => { if(!v) return '<span class="muted">–</span>'; const tot = v.slice(0,4).reduce((a,b)=>a+b,0)||1;
+    return `<div class="bcv"><span class="bcvbar" aria-hidden="true">${v.slice(0,4).map((n,j)=>n>0?`<i style="width:${(n/tot*100).toFixed(1)}%;background:${BC_RES[j][1]}"></i>`:'').join('')}</span><span class="bcvnum">${v.slice(0,4).map((n,j)=>`<span title="${BC_RES[j][0]}"><em style="background:${BC_RES[j][1]}"></em>${fmtN(n)}</span>`).join('')}</span></div>`; };
+  const vAvg = (g, k, f) => { const L = g.b.map(x=>x.o.ages[k] && x.o.ages[k][f]).filter(Boolean); if(!L.length) return null; return [0,1,2,3].map(j=>bcAvg(L.map(v=>v[j]))); };
+  const vrows = sp[2].map(k=>`<tr><td>${BC_AGE[k]} <span class="muted small">average</span></td>${groups.map(g=>`<td>${vbar(vAvg(g,k,'v'))}</td>`).join('')}</tr><tr><td>${BC_AGE[k]} <span class="muted small">at the age-up</span></td>${groups.map(g=>`<td>${vbar(vAvg(g,k,'ve'))}</td>`).join('')}</tr>`).join('');
+  const vtab = `<div class="tablewrap"><table class="bctab bcvt nosorttab"><tr><th>Villagers on</th>${groups.map(g=>`<th>${esc(g.label)}</th>`).join('')}</tr>${vrows}</table></div>
+    <div class="bcleg small">${BC_RES.map(([n,c])=>`<span><em style="background:${c}"></em>${n}</span>`).join('')}</div>`;
+  /* by the clock (not tied to ages) */
+  const clock = ['10','15','20'], cg = groups.map(g=>({...g, c:g.recs.filter(r=>r.s.bo.t)}));
+  const cm = (g, m, f) => { const v = g.c.map(r=>r.s.bo.t[m]).filter(Boolean).map(f).filter(bcNum); return {v:bcAvg(v), n:v.length}; };
+  const crow = (label, f) => `<tr><td>${label}</td>${cg.map(g=>`<td class="n">${clock.map(m=>{ const x = cm(g, m, f); return x.n ? fmtN(x.v) : '–'; }).join(' <span class="muted">·</span> ')}</td>`).join('')}</tr>`;
+  const ctab = `<div class="tablewrap"><table class="bctab nosorttab"><tr><th>By 10 · 15 · 20 min</th>${cg.map(g=>`<th class="n">${esc(g.label)}</th>`).join('')}</tr>
+    ${crow('Villagers trained', x=>x.vn)}${crow('Farms placed', x=>x.fm)}${BC_BLD.map(([b,nm],j)=>crow(`${nm} units`, x=>(x.u||[])[j])).join('')}</table></div>`;
+  const notes = `<details class="bcnotes small muted"><summary>How these are worked out</summary><ul>
+    <li>Villagers per resource is an <b>estimate</b>. The replay records commands, not what each villager is doing: a villager counts on a resource from its last command that sends it there (a tree, mine, berries, sheep or hunt; building a farm, mill, lumber or mining camp; or the Town Center's rally point when it is born). Deaths, villagers going idle and switching by themselves (berries running out, sheep eaten) can't be seen.</li>
+    <li>Units and villagers are counted as trained when the queue says they'd be done. Cancelled units and queues the game refused (not enough resources) can't be seen, so counts lean high and idle time leans low.</li>
+    <li>Building idle counts each Barracks, Archery Range and Stable from when it was finished until the end of the age. The replay doesn't say which placement became which building, so it's matched by the order the game numbers new objects (placement time + build time for its builders); if no match is found, from its first unit queued. Farms are farm placements. Upgrades are the first click.</li>
+    <li>Groups with only a few player-games can swing a lot; the counts are under each group's name.</li></ul></details>`;
+  return head + `<div class="card bccard">${seg('bcv', views, view, 'Compare')}${seg('bcs', BC_SPANS.map(x=>[x[0],x[1]]), span, 'Age span')}
+    ${groups.some(g=>!g.b.length)?`<div class="small muted">Some groups have no player-games for this span yet.</div>`:''}${sum}${table}</div>
+    <div class="grid g2"><div class="card"><h3>Villagers per resource</h3><div class="small muted">Estimated average while each age lasts, and at the moment the next age is reached.</div>${vtab}</div>
+    <div class="card"><h3>By the clock</h3><div class="small muted">Same groups at fixed game times, whatever age they're in.</div>${ctab}</div></div>${notes}`;
 }
 
 /* ---------- Seeding: order entrants by hand (▲▼) or by ranked ELO (saved by the game finder) ----------
@@ -3120,7 +3489,7 @@ function tVal(td){ if(!td) return null; const t = (td.dataset.sv ?? td.textConte
   if(/^[-+−]?[\d.,]+\s*%?$/.test(t)) return parseFloat(t.replace(/[,%\s]/g,'').replace('−','-'));
   const w = /^(\d+)\s*[–-]\s*(\d+)$/.exec(t); if(w) return +w[1] - +w[2] + +w[1]/1000;     // records like 3–1 sort by wins minus losses
   return t.toLowerCase(); }
-function tSortable(tb){ return tb.closest('.tour') && ui.tab!=='setup' && ui.tab!=='data' && !tb.querySelector('input,select,textarea') && tHead(tb) && tb.rows.length > 2; }
+function tSortable(tb){ return tb.closest('.tour') && !tb.classList.contains('nosorttab') && ui.tab!=='setup' && ui.tab!=='data' && !tb.querySelector('input,select,textarea') && tHead(tb) && tb.rows.length > 2; }
 function tApply(tb){ const hr = tHead(tb), s = tsort[tb.dataset.tk];
   [...hr.cells].forEach((th,i)=>{ th.classList.add('sortable'); th.classList.toggle('sa', !!s && s.c===i && s.d>0); th.classList.toggle('sd', !!s && s.c===i && s.d<0);
     if(!th.title) th.title = 'Sort'; th.tabIndex = 0;
