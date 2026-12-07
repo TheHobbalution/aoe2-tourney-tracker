@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-y5wj2aza+LDxuS+7oLiQ3qcrQSlGX/XSxrcw3xunDZk=' 'sha256-BMmSR+f8vj0kKOXAqStIRiudok665C54vrFYjqN7LOg=' https://www.gstatic.com https://gc.zgo.at; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-y5wj2aza+LDxuS+7oLiQ3qcrQSlGX/XSxrcw3xunDZk=' 'sha256-49961xgtOBgtIeioJeqdtRU5guuc2rmFBVVA2Z434ig=' https://www.gstatic.com https://gc.zgo.at; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tourney Tracker</title>
@@ -945,6 +945,34 @@ button.gsbtn{border:0;font:inherit;font-weight:700;font-size:.85rem;cursor:point
 }
 .cstand .race .abar{display:block;width:100%}
 @media (max-width:600px) and (orientation:portrait){ .tour .cstand table th.n,.tour .cstand table td.n{width:44px} .cstand .tpre{display:none} .cstand td,.cstand th{padding-left:6px;padding-right:6px} .cstand th.c,.cstand td.c{width:36px} }
+/* Stats: map picker + one section per map (7 Dec) */
+.smpick{margin:0 0 6px}
+.smhd{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}.smhd h3{margin:0}
+.smchips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 10px}
+.smc{font-family:var(--head);font-weight:600;letter-spacing:.03em;padding:7px 12px;border-radius:4px;background:var(--rail);border:1px solid var(--line2);color:var(--muted)}
+.smc span{display:inline-block;margin-left:6px;padding:0 6px;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);font-size:.78rem;font-weight:600}
+.smc.on{background:var(--accent-fill);border-color:var(--accent-fill);color:var(--accent-ink)}
+.smc.on span{background:color-mix(in srgb,#000 22%,transparent)}
+.smrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}.smrow select{max-width:100%}
+.smscope{color:var(--accent-tx);letter-spacing:.06em}
+.smaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,560px),1fr));gap:16px}
+.smap{margin:0;padding:0;overflow:hidden;display:flex;flex-direction:column}
+.smaph{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:12px 16px;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 40%,var(--card)),var(--card));border-bottom:1px solid var(--line)}
+.smaph h3{margin:0;font-family:var(--head);font-size:1.25rem;letter-spacing:.04em;text-transform:uppercase}.smaph span{color:var(--muted);font-size:.85rem;white-space:nowrap}
+.smst{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));background:var(--rail);border-bottom:1px solid var(--line)}
+.smst>div{padding:8px 10px;display:flex;flex-direction:column;box-shadow:inset -1px -1px 0 var(--line)}
+.smst span{font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}.smst b{font-family:var(--head);font-size:1.15rem;font-variant-numeric:tabular-nums}
+.smcols{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:12px 16px;flex:1}
+.smcols h4{margin:4px 0 6px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.smt{width:100%;font-size:.88rem;margin-bottom:10px}.smt th,.smt td{padding:4px 6px}
+.smt.smrec th{font-weight:400;color:var(--muted);text-align:left;white-space:nowrap}.smt.smrec td.n{font-family:var(--head);font-weight:700}
+.smv{all:unset;cursor:pointer;font-family:var(--head);font-weight:700;color:var(--accent-tx);text-decoration:underline dotted}.smv:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.smfoot{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.smfoot span{display:block;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}.smfoot i{font-style:normal;color:var(--muted);font-size:.8rem}
+.smgo{padding:0 16px 12px;text-align:right}
+@media (max-width:640px){.smcols{grid-template-columns:1fr}.smst{grid-template-columns:repeat(4,1fr)}.smc{padding:5px 9px;font-size:.86rem}.smchips{gap:6px}}
+.smciv{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.smmu b{font-weight:600}.smmu em{font-style:normal;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1184,7 +1212,9 @@ function seedSource(S, T_=T()){
   return out;
 }
 function entrantsFor(S, T_=T()){ return S.locked || seedSource(S,T_); }
-function sidesOf(S, m, T_=T()){
+/* organiser override (m.ovr = [k|null, k|null]): puts a chosen entrant in a knockout slot instead of the one worked out from seeding / earlier results */
+function sidesOf(S, m, T_=T()){ const sd = sidesAuto(S,m,T_); return m.ovr ? sd.map((s,i)=>m.ovr[i] ? [m.ovr[i]] : s) : sd; }
+function sidesAuto(S, m, T_=T()){
   if(!m.spec) return m.sides;
   const E = entrantsFor(S,T_), size = S.type==='elim' ? Math.max(2,S.size||4) : 2;
   return m.spec.map(sp=>{
@@ -1335,7 +1365,7 @@ function seedNote(S){
   if(VIEW) return '';
   const src = S.seedFrom==='manual' ? 'set by hand' : S.seedFrom==='ladderP' ? 'the player ladder' : S.seedFrom==='ladderT' ? 'the team ladder' : ((T().stages.find(x=>x.id===S.seedFrom)||{}).name || '?');
   return `<div class="note small">${S.locked?`Seeding locked (taken from ${esc(src)}). <button class="sm" data-act="unlock" data-s="${S.id}">Unlock</button>`
-    :`Seeding follows ${esc(src)} live and locks when the first result goes in. <button class="sm" data-act="lock" data-s="${S.id}">Lock now</button>`}</div>`;
+    :`Seeding follows ${esc(src)} live and locks when the first result goes in. <button class="sm" data-act="lock" data-s="${S.id}">Lock now</button>`} To put someone else in a slot, click the match and use <b>Change who plays</b>.</div>`;
 }
 function bracketHtml(S){
   const R = S.matches.reduce((a,m)=>Math.max(a,m.r),0); let cols = '';
@@ -1735,6 +1765,9 @@ async function act(el, ev){
     case 'mapdel': { const S = curStage(d.s); S.maps.splice(+d.i,1); break; }
     case 'mapclear': { const S = curStage(d.s); if(!await askYes(`Clear all ${S.maps.length} maps from ${S.name}?`)) return; S.maps = []; break; }
     case 'mapcopy': { const S = curStage(d.s), from = curStage(el.value); if(!from) return; from.maps.forEach(m=>{ if(!S.maps.includes(m)) S.maps.push(m); }); break; }
+    case 'mslot': { const [S,m] = curMatch(d.s,d.m); const i = +d.i, v = el.value || null, cur = m.ovr ? m.ovr[i] : null; if(v===cur) return;
+      if((m.games||[]).some(g=>g&&(g.w===0||g.w===1)) && !await askYes('This match already has results. They stay with this slot (left or right side). Change who plays anyway?')){ render(); return; }
+      m.ovr = m.ovr || [null,null]; m.ovr[i] = v; if(!m.ovr[0] && !m.ovr[1]) delete m.ovr; toast(v ? 'Slot changed' : 'Slot back to automatic'); break; }
     case 'lock': { const S = curStage(d.s); S.locked = seedSource(S).slice(); break; }
     case 'unlock': { const S = curStage(d.s); S.locked = null; break; }
     case 'addsingle': { const S = curStage(d.s); const side = x => [...document.querySelectorAll(`input[data-sg="${x}"]:checked`)].map(i=>i.value);
@@ -1768,7 +1801,7 @@ async function act(el, ev){
 }
 function remapPlayer(t, from, to){ t.roster = t.roster.map(x=>x===from?to:x); t.teams.forEach(tm=>{ tm.members = tm.members.map(x=>x===from?to:x); if(tm.cap===from) tm.cap=to; });
   const k1 = 'p:'+from, k2 = 'p:'+to, sw = a => a && a.map(x=>x===k1?k2:x);
-  t.stages.forEach(S=>{ S.entrants = sw(S.entrants); S.manualSeeds = sw(S.manualSeeds); S.locked = sw(S.locked); S.matches.forEach(m=>{ if(m.sides) m.sides = m.sides.map(s=>s&&sw(s)); (m.games||[]).forEach(g=>{ if(g.civs && g.civs[from]!=null){ g.civs[to]=g.civs[from]; delete g.civs[from]; } }); }); }); }
+  t.stages.forEach(S=>{ S.entrants = sw(S.entrants); S.manualSeeds = sw(S.manualSeeds); S.locked = sw(S.locked); S.matches.forEach(m=>{ if(m.sides) m.sides = m.sides.map(s=>s&&sw(s)); if(m.ovr) m.ovr = sw(m.ovr); (m.games||[]).forEach(g=>{ if(g.civs && g.civs[from]!=null){ g.civs[to]=g.civs[from]; delete g.civs[from]; } }); }); }); }
 function exportView(){
   const t = T(), used = new Set(t.roster); t.teams.forEach(tm=>tm.members.forEach(x=>used.add(x)));
   const players = {}; used.forEach(id=>{ if(state.players[id]) players[id] = state.players[id]; });
@@ -2210,6 +2243,15 @@ async function siteAct(a, d, el){
     case 'tplayer': ui.tab = 'players'; ui.player = d.v; ui.team = null; window.scrollTo(0,0); render(); return true;
     case 'sxm': ui.sxm = ui.sxm===d.m ? null : d.m; ui.gsOpen = null; ui.ssOpen = null; render(); { const x = ui.sxm && document.querySelector('.sxm.open'); if(x) x.scrollIntoView({behavior:'smooth', block:'start'}); } return true;
     case 'sxob': ui.sxob = d.v; render(); return true;
+    case 'smap': { const a = (ui.smaps||[]).slice(), i = a.indexOf(d.v); if(i<0) a.push(d.v); else a.splice(i,1); ui.smaps = a; ui.smapp = ''; ui.focus = el.id; render(); return true; }
+    case 'sciv': { const a = (ui.scivs||[]).slice(), i = a.indexOf(d.v); if(i<0) a.push(d.v); else a.splice(i,1); ui.scivs = a; ui.focus = el.id; render(); return true; }
+    case 'scivclr': ui.scivs = []; ui.focus = 'scc_all'; render(); return true;
+    case 'scmore': ui.scMore = true; ui.focus = 'scc_'+SC_TOP; render(); return true;
+    case 'scall': ui.scAll = true; render(); return true;
+    case 'scivonly': ui.scivs = [d.v]; render(); { const x = document.querySelector('.smciv'); if(x) x.scrollIntoView({behavior:'smooth', block:'start'}); } return true;
+    case 'smapclr': ui.smaps = []; ui.smapp = ''; ui.focus = 'smc_all'; render(); return true;
+    case 'smaponly': ui.smaps = [d.v]; ui.smapp = ''; render(); { const x = document.querySelector('.smpick'); if(x) x.scrollIntoView({behavior:'smooth', block:'start'}); } return true;
+    case 'smapp': { const id = el.value; ui.smapp = id; ui.focus = 'smapp'; ui.smaps = id ? [...new Set(mapGames(T()).filter(x=>x.on[0].includes(id)||x.on[1].includes(id)).map(smKey))] : []; render(); return true; }
     case 'bcv': ui.bcv = d.v; render(); return true;
     case 'bcs': ui.bcs = d.v; render(); return true;
     case 'sxall': ui.sxAll = true; render(); return true;
@@ -2754,11 +2796,21 @@ function boxHtml(S, m, seeds, label, go){
   return `<div class="bx ${w!=null?'done':''} ${open?'sel':''} ${bye?'isbye':''} ${Object.keys(seeds).length?'':'noseed'}" ${bye?'':`data-act="${go?'mgo':'mopen'}" data-s="${S.id}" data-m="${m.id}" role="button" tabindex="0" title="${VIEW?'Show games':'Enter results'}"`}>${lbl}`
     + boxRow(S, sd[0], rs(0), played||w!=null ? (bye?'':sc[0]) : null, seeds) + boxRow(S, sd[1], rs(1), played||w!=null ? (bye?'':sc[1]) : null, seeds) + `</div>`;
 }
+/* knockout / spoon: organiser can override who is in each slot of a match (seeding or advancing got it wrong, a sub, a no-show) */
+function slotEdit(S, m){
+  const t = T(), auto = sidesAuto(S,m,t), ov = m.ovr || [null,null];
+  const cands = S.ent==='teams' ? t.teams.map(x=>'t:'+x.id) : t.roster.map(id=>'p:'+id);
+  const sel = i => { const an = auto[i]===null ? 'bye' : auto[i] && auto[i].length ? sideName(auto[i]) : 'TBD';
+    return `<label class="small">${i?'Right':'Left'} side <select data-act="mslot" data-s="${S.id}" data-m="${m.id}" data-i="${i}"><option value="" ${ov[i]?'':'selected'}>Automatic (${esc(an)})</option>${cands.map(k=>`<option value="${esc(k)}" ${ov[i]===k?'selected':''}>${esc(entName(k))}</option>`).join('')}</select></label>`; };
+  return `<details class="box slotedit" data-k="slot-${m.id}" ${m.ovr?'open':''}><summary><b>Change who plays</b> <span class="small muted">${m.ovr?'changed by hand':'if seeding or advancing got it wrong'}</span></summary>
+    <div class="row" style="gap:12px;flex-wrap:wrap;margin:8px 0">${sel(0)}${sel(1)}</div>
+    <div class="small muted">Automatic follows the seeding and earlier results. A hand-picked slot stays put until set back to Automatic. To fix a wrong result, change the games above (click a winner again or ✕ to clear it) and later rounds update by themselves.</div></details>`;
+}
 /* the open match: full games list (and editing for organisers) under the bracket */
 function matchPanel(S){
   const m = ui.mopen && S.matches.find(x=>x.id===ui.mopen); if(!m) return '';
   const maxR = S.matches.reduce((a,x)=>Math.max(a,x.r),0);
-  const extra = VIEW ? '' : S.type==='swiss' ? swissEdit(S,m,maxR)
+  const extra = VIEW ? '' : (S.type==='elim'||S.type==='spoon') ? slotEdit(S,m) : S.type==='swiss' ? swissEdit(S,m,maxR)
     : S.type==='rr' ? `<div class="small muted" style="margin-top:8px">Move to round <select data-act="mround" data-s="${S.id}" data-m="${m.id}">${Array.from({length:maxR+1},(_,k)=>k+1).map(k=>`<option value="${k}" ${k===m.r?'selected':''}>${k}${k===maxR+1?' (new)':''}</option>`).join('')}</select></div>` : '';
   return `<div class="mpanel card" id="mpanel"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">${esc(S.name)} · ${esc(matchLabel(S,m))}</h3><button class="sm" data-act="mopen" data-m="${m.id}" aria-label="Close">✕ Close</button></div>`
     + (VIEW ? matchView(S,m) : matchHtml(S,m) + (LIVE ? seriesBtn(S,m) : '') + admBox(S,m)) + predHtml(S,m) + extra + `</div>`;
@@ -3247,10 +3299,11 @@ function sxTeamCards(tm, t){
 /* Stats tab */
 function pageStats(){
   const t = T(), dvs = divs(t).filter(Boolean), sd = dvs.includes(ui.sdiv) ? ui.sdiv : '';
-  const all = mapGames(t), gs = sd ? all.filter(x=>(x.S.div||'')===sd) : all, none = !gs.length, recs = sxRecs(gs), o = sxAgg(recs), L = sxLen(gs.map(x=>({x})));
+  const all0 = mapGames(t), sel = smSel(all0), all = sel.length ? all0.filter(x=>sel.includes(smKey(x))) : all0, gsd = sd ? all.filter(x=>(x.S.div||'')===sd) : all, csel = scSel(all0), gs = csel.length ? gsd.filter(x=>Object.values(x.civs||{}).some(c=>csel.includes(c))) : gsd, none = !gs.length, recs = sxRecs(gs).filter(r=>!csel.length || csel.includes(r.civ)), o = sxAgg(recs), L = sxLen(gs.map(x=>({x})));
   const dash = (k,sub) => tile(k, '–', sub||'');
   const seg = dvs.length > 1 ? `<div class="seg sxseg" role="group" aria-label="Show stats for"><button data-act="sdiv" data-v="" aria-pressed="${!sd}" class="${!sd?'on':''}">Whole tournament</button>${dvs.map(d=>`<button data-act="sdiv" data-v="${esc(d)}" aria-pressed="${sd===d}" class="${sd===d?'on':''}">${esc(d)}</button>`).join('')}</div>` : '';
-  const scope = sd ? esc(sd) : 'Whole tournament';
+  const scope = (sd ? esc(sd) : 'Whole tournament') + (sel.length ? ` <span class="smscope">· ${sel.length===1?esc(sel[0]):sel.length+' maps'}</span>` : '') + (csel.length ? ` <span class="smscope">· ${csel.length===1?esc(csel[0]):csel.length+' civs'}</span>` : '');
+  const hasRes = g => g && (g.w===0||g.w===1) && (!sel.length || sel.includes(g.map||'Unknown map')) && (!csel.length || Object.values(g.civs||{}).some(c=>csel.includes(c)));
   /* civs and maps */
   const cv = sxCivRank(recs), civ = {}, map = {};
   recs.forEach(r=>{ if(!r.civ) return; const e = civ[r.civ] = civ[r.civ]||{n:0,w:0,by:{}}; e.n++; if(r.won) e.w++; e.by[r.id] = (e.by[r.id]||0)+1; });
@@ -3287,15 +3340,15 @@ function pageStats(){
   const ids = [...new Set((sd ? t.teams.filter(tm=>teams.includes(tm)).flatMap(x=>x.members) : t.roster.concat(t.teams.flatMap(x=>x.members))))].filter(id=>state.players[id]);
   const ec = hasElo(t) ? eloCols(t) : [];
   const prow = ids.map(id=>{ const rs = per[id]||[]; return {id, n:rs.length, w:rs.filter(r=>r.won).length, o:sxAgg(rs)}; })
-    .filter(p=>none || p.n || ec.some(k=>eloOf(p.id,k))).sort((a,b)=>(b.o.eapm||0)-(a.o.eapm||0) || b.w-a.w || P(a.id).name.localeCompare(P(b.id).name));
+    .filter(p=>p.n || (!sel.length && !csel.length && (none || ec.some(k=>eloOf(p.id,k))))).sort((a,b)=>(b.o.eapm||0)-(a.o.eapm||0) || b.w-a.w || P(a.id).name.localeCompare(P(b.id).name));
   const pcols = [0,1,2,3,4,5,6,8,9];
   const noRow = n => `<tr><td colspan="${n}" class="muted small">No games yet.</td></tr>`;
   /* Leaderboards layout: headline numbers, top-5 boards, record cards, civ / map bars, heatmap player table */
   const teamOfP = id => t.teams.find(tm=>tm.members.includes(id));
   const pl = id => `<a href="javascript:void 0" data-act="tplayer" data-v="${id}" class="sxp">${pnm(id)}</a>`;
   const timedAll = gs.filter(x=>x.len!=null);
-  const hero = `<div class="sxhero">${[['Maps played', gs.length, `${allMatches(t).filter(({S,m})=>(!sd||(S.div||'')===sd) && (m.games||[]).some(g=>g&&(g.w===0||g.w===1))).length} fixtures with results`],
-      ['Avg game', mmss(L.avg), timedAll.length?`longest ${mmss(L.max)}`:'no games yet'], ['Avg eAPM', sxVal(o,MET[0]), o.n?`${o.n} player-games`:'from replays'], ['Avg Feudal', sxVal(o,MET[3]), o.castle!=null?`Castle ${mmss(o.castle)}`:'click time']].concat((()=>{ const pt = predTile(t), m = /<b[^>]*>([^<]*)<\/b>/.exec(pt); return m ? [['Predictions', m[1], 'favourite won the match']] : []; })())
+  const hero = `<div class="sxhero">${[['Maps played', gs.length, `${allMatches(t).filter(({S,m})=>(!sd||(S.div||'')===sd) && (m.games||[]).some(hasRes)).length} fixtures with results`],
+      ['Avg game', mmss(L.avg), timedAll.length?`longest ${mmss(L.max)}`:'no games yet'], ['Avg eAPM', sxVal(o,MET[0]), o.n?`${o.n} player-games`:'from replays'], ['Avg Feudal', sxVal(o,MET[3]), o.castle!=null?`Castle ${mmss(o.castle)}`:'click time']].concat(sel.length||csel.length ? [] : (()=>{ const pt = predTile(t), m = /<b[^>]*>([^<]*)<\/b>/.exec(pt); return m ? [['Predictions', m[1], 'favourite won the match']] : []; })())
     .map(([k,v,sub])=>`<div><span>${k}</span><b>${v}</b><i>${sub}</i></div>`).join('')}</div>`;
   const board = (title, k, low, fmt, note) => { const rw = q.filter(p=>numOk(p.o[k])).sort((a,b)=>low?a.o[k]-b.o[k]:b.o[k]-a.o[k]).slice(0,5), vals = rw.map(p=>p.o[k]), mx = Math.max(...vals), mn = Math.min(...vals);
     return `<div class="card sxboard"><h3>${title}</h3>${note?`<div class="small muted">${note}</div>`:''}${rw.length?`<ol>${rw.map((p,i)=>{ const v = p.o[k], w = low ? (v>0 ? mn/v*100 : 100) : (mx>0 ? v/mx*100 : 0),   /* lowest-is-best boards: leader gets the full bar (was the shortest). 30 Nov */ tm = teamOfP(p.id);
@@ -3319,11 +3372,13 @@ function pageStats(){
     const lo = R.filter(x=>x<v).length, eq = R.filter(x=>x===v).length; let f = (lo + (eq-1)/2)/(R.length-1); if(LOW[k]) f = 1-f;
     return ` style="background:color-mix(in srgb,${f>=.5?'var(--win-bg)':'var(--loss)'} ${Math.round(Math.abs(f-.5)*2*50)}%,transparent)"`; };
   return `${none?`<div class="note statsnote" role="status"><b>No games played yet${sd?' in '+esc(sd):''}.</b> These stats fill in automatically as games are played and confirmed.</div>`:''}${seg}
-    <h2 class="sech">${scope}</h2>${hero}
+    <h2 class="sech">${scope}</h2>${sxMapPicker(sd ? all0.filter(x=>(x.S.div||'')===sd) : all0, sel, t, scCounts(gsd), csel)}${hero}
     <h2 class="sech">Leaders</h2><div class="small muted" style="margin:-6px 0 10px">From each player's averages${minN>1?' (2 or more games with a replay)':''}. Age times count only games where the player reached that age. Click a name for their page.</div><div class="sxgrid3 sxlead">${boards}</div>
     <h2 class="sech">Single-game records</h2><div class="small muted" style="margin:-6px 0 10px">Click a record to open that game's stats. TC idle counts only games where Castle was clicked; float and aggression only games of 15 min or more.</div>${recCards}
-    <h2 class="sech">Games and series</h2><div class="small muted" style="margin:-6px 0 10px">Every fixture with a result, newest first. Click one for each map's game stats and the series stats.</div>${sxSeries(t, sd)}
+    <h2 class="sech">Games and series</h2><div class="small muted" style="margin:-6px 0 10px">Every fixture with a result, newest first. Click one for each map's game stats and the series stats.</div>${sxSeries(t, sd, hasRes)}
     <h2 class="sech">Civs and maps</h2><div class="grid g2">${civBars}${mapBars}</div>
+    <h2 class="sech">By map</h2><div class="small muted" style="margin:-6px 0 10px">One section per map${sel.length?' you picked':''}, most played first. Click a record to open that game's stats.</div>${sxMapCards(gs, t)}
+    <h2 class="sech">By civ</h2><div class="small muted" style="margin:-6px 0 10px">One section per civ${csel.length?' you picked':''}, most picked first. Best and worst against count every civ on the other team (2 or more meetings).</div>${sxCivCards(recs, t)}
     <h2 class="sech">Replay averages</h2><div class="small muted" style="margin:-6px 0 10px">Average of every player in every game with a replay${o.n?` (${o.n} player-games)`:''}. Float is an estimate from the replay.</div><div class="statrow">${sxRepTiles(o)}</div>
     ${divRows?`<div class="card"><h3>Divisions</h3><div class="tablewrap"><table><tr><th>Division</th><th class="n">Maps</th><th class="n">Avg eAPM</th><th class="n">Feudal</th><th class="n">Castle</th><th class="n">TC idle to Castle</th><th class="n">Float</th><th class="n">Avg game</th></tr>${divRows}</table></div></div>`:''}
     ${t.teams.length?`<div class="card"><h3>Teams</h3><div class="small muted">Click a team for its page.</div><div class="tablewrap"><table><tr><th>Team</th><th class="n">Maps W–L</th><th class="n">eAPM</th><th class="n">Feudal</th><th class="n">Castle</th><th class="n">TC idle to Castle</th><th class="n">Float</th><th class="n">Mil focus</th><th class="n">Avg game</th><th>Most used civ</th><th>Best civ</th></tr>${teamRows}</table></div></div>`:''}
@@ -3335,8 +3390,9 @@ function pageStats(){
 /* Stats tab "Games and series": every fixture with results, newest first. Click one to unfold the same view as the
    Fixtures match panel (Game stats per map, Series stats for the set). Jacob, 23 Nov. */
 const SXM_N = 8;
-function sxSeries(t, sd){
-  const list = allMatches(t).filter(({S,m})=>(!sd||(S.div||'')===sd) && (m.games||[]).some(g=>g&&(g.w===0||g.w===1)))
+function sxSeries(t, sd, ok){
+  ok = ok || (g=>g&&(g.w===0||g.w===1));
+  const list = allMatches(t).filter(({S,m})=>(!sd||(S.div||'')===sd) && (m.games||[]).some(ok))
     .map(x=>({...x, at: Math.max(0, ...(x.m.games||[]).map(g=>+(g&&g.mid)||0))}))
     .sort((a,b)=>b.at-a.at || t.stages.indexOf(a.S)-t.stages.indexOf(b.S) || b.m.r-a.m.r);
   if(!list.length) return `<div class="card muted small sxnone">No results yet. Each fixture appears here once it has a result.</div>`;
@@ -3352,6 +3408,100 @@ function sxSeries(t, sd){
       <span class="gsbtn">${nSt?`${nSt} with stats `:''}<b aria-hidden="true">${on?'▴':'▾'}</b></span></div>
       ${on?`<div class="sxmb">${matchView(S,m)}${predHtml(S,m)}<div class="sxmlink"><button class="sm" data-act="sxfx" data-s="${esc(S.id)}" data-m="${esc(m.id)}">Open in Fixtures ›</button></div></div>`:''}</div>`; };
   return `<div class="sxms-list">${show.map(row).join('')}</div>${all ? '' : `<div class="sxmore"><button class="sm" data-act="sxall">Show all ${list.length} fixtures</button></div>`}`;
+}
+/* ---------- Stats tab: map picker + one section per map (Jacob, 7 Dec) ----------
+   ui.smaps = list of map names the viewer picked (empty = every map). The whole Stats page follows the pick.
+   "Played by" sets the pick to every map one player played on. Each map then gets its own card under "By map". */
+const smKey = x => x.g.map || 'Unknown map';
+function smSel(all0){ const have = new Set(all0.map(smKey)); return (ui.smaps||[]).filter(m=>have.has(m)); }
+function sxMapPicker(all0, sel, t, cvc, csel){
+  const cnt = {}; all0.forEach(x=>{ const k = smKey(x); cnt[k] = (cnt[k]||0)+1; });
+  const maps = Object.entries(cnt).sort((a,b)=>b[1]-a[1] || a[0].localeCompare(b[0]));
+  if(maps.length < 2 && cvc.length < 2) return '';
+  const on = k => sel.includes(k);
+  const ids = [...new Set(all0.flatMap(x=>x.on[0].concat(x.on[1])))].filter(id=>state.players[id]).sort((a,b)=>P(a).name.localeCompare(P(b).name));
+  const pv = ui.smapp && ids.includes(ui.smapp) ? ui.smapp : '';
+  return `<div class="card smpick"><div class="smhd"><h3 class="smh">Maps</h3><span class="small muted">${sel.length ? `Showing ${sel.length} of ${maps.length} maps` : `All ${maps.length} maps`}. Pick any maps to see stats for just those.</span></div>
+    <div class="smchips" role="group" aria-label="Maps to include"><button id="smc_all" class="smc all ${sel.length?'':'on'}" data-act="smapclr" aria-pressed="${!sel.length}">All maps</button>${maps.map(([k,n],i)=>`<button id="smc_${i}" class="smc ${on(k)?'on':''}" data-act="smap" data-v="${esc(k)}" aria-pressed="${on(k)}">${esc(k)} <span>${n}</span></button>`).join('')}</div>
+    <div class="smrow"><label for="smapp" class="small muted">Maps played by</label><select id="smapp" data-act="smapp"><option value="">Pick a player…</option>${ids.map(id=>`<option value="${esc(id)}" ${pv===id?'selected':''}>${esc(P(id).name)}</option>`).join('')}</select>${sel.length?`<button class="sm" data-act="smapclr">Clear</button>`:''}</div>${sxCivPick(cvc, csel)}</div>`;
+}
+/* one card per map in the current scope */
+function sxMapCards(gs, t){
+  const by = {}; gs.forEach(x=>{ (by[smKey(x)] = by[smKey(x)]||[]).push(x); });
+  const maps = Object.entries(by).sort((a,b)=>b[1].length-a[1].length || a[0].localeCompare(b[0]));
+  if(!maps.length) return `<div class="card muted small sxnone">No games yet. Each map gets its own section once it has been played.</div>`;
+  const live_ = typeof LIVE!=='undefined' && LIVE;
+  const card = ([name, g2]) => {
+    const recs = sxRecs(g2), o = sxAgg(recs), L = sxLen(g2.map(x=>({x})));
+    /* civs on this map */
+    const cv = {}; recs.forEach(r=>{ if(!r.civ) return; const e = cv[r.civ] = cv[r.civ]||{n:0,w:0}; e.n++; if(r.won) e.w++; });
+    const civs = Object.entries(cv).sort((a,b)=>b[1].n-a[1].n || b[1].w-a[1].w).slice(0,5);
+    /* players: most map wins here */
+    const pw = {}; recs.forEach(r=>{ const e = pw[r.id] = pw[r.id]||{n:0,w:0}; e.n++; if(r.won) e.w++; });
+    const best = Object.entries(pw).filter(([,e])=>e.w).sort((a,b)=>b[1].w-a[1].w || (a[1].n-a[1].w)-(b[1].n-b[1].w))[0];
+    /* teams: W–L on this map */
+    const tms = t.teams.map(tm=>{ const k = 't:'+tm.id, mine = g2.filter(x=>x.sd[0].includes(k)||x.sd[1].includes(k)); return {tm, n:mine.length, w:mine.filter(x=>x.g.w===(x.sd[0].includes(k)?0:1)).length}; })
+      .filter(e=>e.n).sort((a,b)=>b.w-a.w || (a.n-a.w)-(b.n-b.w)).slice(0,4);
+    /* single-game records on this map */
+    const rec = (title, f, low, fmt) => { const c = recs.filter(r=>r.s).map(r=>({r, v:f(r.s)})).filter(e=>numOk(e.v)).sort((a,b)=>low?a.v-b.v:b.v-a.v)[0];
+      if(!c) return `<tr><th scope="row">${title}</th><td class="n">–</td><td class="muted small">no replays</td></tr>`;
+      const mid = c.r.x.g.mid, v = fmt(c.v);
+      return `<tr><th scope="row">${title}</th><td class="n">${live_&&mid?`<button class="smv" data-act="gstats" data-mid="${esc(mid)}" aria-label="${esc(title)} ${esc(String(v))} on ${esc(name)}, open game stats">${v}</button>`:`<b>${v}</b>`}</td><td><a href="javascript:void 0" data-act="tplayer" data-v="${c.r.id}" class="sxp">${pnm(c.r.id)}</a></td></tr>`; };
+    const op = {}; recs.forEach(r=>{ const k = r.s && r.s.opening; if(!k) return; const e = op[k] = op[k]||{n:0,w:0}; e.n++; if(r.won) e.w++; });
+    const opn = Object.values(op).reduce((a,e)=>a+e.n,0), top = Object.entries(op).sort((a,b)=>b[1].n-a[1].n || b[1].w-a[1].w)[0];
+    const st = [['Games', g2.length], ['Avg game', mmss(L.avg)], ['Shortest', mmss(L.min)], ['Longest', mmss(L.max)], ['Avg Feudal', sxVal(o,MET[3])], ['Avg Castle', sxVal(o,MET[4])], ['Avg eAPM', sxVal(o,MET[0])]];
+    return `<section class="card smap" aria-label="${esc(name)}"><div class="smaph"><h3>${esc(name)}</h3><span>${g2.length} game${g2.length>1?'s':''}</span></div>
+      <div class="smst">${st.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('')}</div>
+      <div class="smcols"><div><h4>Top civs</h4>${civs.length?`<table class="smt"><tr><th>Civ</th><th class="n">Picks</th><th class="n">W–L</th><th class="n">Win %</th></tr>${civs.map(([c,e])=>`<tr><td>${esc(c)}</td><td class="n">${e.n}</td><td class="n">${e.w}–${e.n-e.w}</td><td class="n">${pct(e.w,e.n)}</td></tr>`).join('')}</table>`:'<div class="muted small">No civs recorded.</div>'}
+        ${tms.length?`<h4>Teams</h4><table class="smt"><tr><th>Team</th><th class="n">Maps W–L</th></tr>${tms.map(e=>`<tr><td><a href="javascript:void 0" data-act="tteam" data-v="${e.tm.id}">${esc(e.tm.name)}</a></td><td class="n">${e.w}–${e.n-e.w}</td></tr>`).join('')}</table>`:''}</div>
+        <div><h4>Records on this map</h4><table class="smt smrec nosorttab">${rec('Fastest Feudal', s=>tsec(s.feudal), 1, mmss)}${rec('Fastest Castle', s=>tsec(s.castle), 1, mmss)}${rec('Highest eAPM', s=>s.eapm, 0, v=>Math.round(v))}${rec('Busiest minute', s=>s.peak, 0, v=>Math.round(v))}</table>
+          <div class="smfoot">${best?`<div><span>Most wins</span><b><a href="javascript:void 0" data-act="tplayer" data-v="${best[0]}" class="sxp">${pnm(best[0])}</a></b> <i>${best[1].w}–${best[1].n-best[1].w}</i></div>`:''}${top?`<div><span>Most common opening</span><b>${esc(top[0])}</b> <i>${pct(top[1].n,opn)} of players · wins ${pct(top[1].w,top[1].n)}</i></div>`:''}</div></div></div>
+      ${(ui.smaps||[]).length===1 && ui.smaps[0]===name ? '' : `<div class="smgo"><button class="sm" data-act="smaponly" data-v="${esc(name)}">Show only this map ›</button></div>`}</section>`; };
+  return `<div class="smaps">${maps.map(card).join('')}</div>`;
+}
+
+/* ---------- civ picker + one section per civ (Jacob, 7 Dec: "hone in on civs only") ----------
+   ui.scivs = civs picked (empty = all). Filters the Stats page to player-games on those civs
+   (games = every game where a picked civ was played; player numbers count only the players on a picked civ). */
+const SC_TOP = 14, SC_CARDS = 8;
+function scSel(all0){ const have = new Set(all0.flatMap(x=>Object.values(x.civs||{}).filter(Boolean))); return (ui.scivs||[]).filter(c=>have.has(c)); }
+function scCounts(gs){ const c = {}; sxRecs(gs).forEach(r=>{ if(r.civ) c[r.civ] = (c[r.civ]||0)+1; }); return Object.entries(c).sort((a,b)=>b[1]-a[1] || a[0].localeCompare(b[0])); }
+function sxCivPick(cvc, csel){
+  if(cvc.length < 2) return '';
+  const more = ui.scMore || csel.some(c=>cvc.findIndex(x=>x[0]===c) >= SC_TOP), show = more ? cvc : cvc.slice(0, SC_TOP);
+  return `<div class="smhd smciv"><h3 class="smh">Civs</h3><span class="small muted">${csel.length ? `Showing ${csel.length} of ${cvc.length} civs: player numbers count only players on ${csel.length>1?'those civs':'that civ'}` : `All ${cvc.length} civs`}. Number = picks.</span></div>
+    <div class="smchips" role="group" aria-label="Civs to include"><button id="scc_all" class="smc all ${csel.length?'':'on'}" data-act="scivclr" aria-pressed="${!csel.length}">All civs</button>${show.map(([k,n],i)=>`<button id="scc_${i}" class="smc ${csel.includes(k)?'on':''}" data-act="sciv" data-v="${esc(k)}" aria-pressed="${csel.includes(k)}">${esc(k)} <span>${n}</span></button>`).join('')}${more ? '' : `<button id="scc_more" class="smc more" data-act="scmore">+${cvc.length-SC_TOP} more civs</button>`}</div>`;
+}
+function sxCivCards(recs, t){
+  const by = {}; recs.forEach(r=>{ if(r.civ) (by[r.civ] = by[r.civ]||[]).push(r); });
+  const civs = Object.entries(by).sort((a,b)=>b[1].length-a[1].length || b[1].filter(r=>r.won).length-a[1].filter(r=>r.won).length || a[0].localeCompare(b[0]));
+  if(!civs.length) return `<div class="card muted small sxnone">No civs recorded yet.</div>`;
+  const all = ui.scAll || civs.length <= SC_CARDS + 2, show = all ? civs : civs.slice(0, SC_CARDS), live_ = typeof LIVE!=='undefined' && LIVE;
+  const wl = e => `${e.w}–${e.n-e.w}`;
+  const tally = (rs, key) => { const o = {}; rs.forEach(r=>{ const k = key(r); if(!k) return; const e = o[k] = o[k]||{n:0,w:0}; e.n++; if(r.won) e.w++; }); return Object.entries(o); };
+  const card = ([civ, rs]) => {
+    const n = rs.length, w = rs.filter(r=>r.won).length, o = sxAgg(rs), L = sxLen([...new Set(rs.map(r=>r.x))].map(x=>({x})));
+    const maps = tally(rs, r=>r.x.g.map||'Unknown map').sort((a,b)=>b[1].n-a[1].n || b[1].w-a[1].w).slice(0,4);
+    const pls = tally(rs, r=>r.id).sort((a,b)=>b[1].n-a[1].n || b[1].w-a[1].w).slice(0,4);
+    /* matchups: this civ's result against each civ on the other team (team games: every opponent counts) */
+    const vs = {}; rs.forEach(r=>{ const opp = r.x.on[1-r.si].map(id=>r.x.civs[id]).filter(Boolean); opp.forEach(c=>{ const e = vs[c] = vs[c]||{n:0,w:0}; e.n++; if(r.won) e.w++; }); });
+    const vv = Object.entries(vs).filter(([,e])=>e.n>=2), best = vv.slice().sort((a,b)=>(b[1].w-(b[1].n-b[1].w))-(a[1].w-(a[1].n-a[1].w)) || b[1].n-a[1].n).filter(([,e])=>e.w>e.n-e.w).slice(0,3),
+      worst = vv.slice().sort((a,b)=>((b[1].n-b[1].w)-b[1].w)-((a[1].n-a[1].w)-a[1].w) || b[1].n-a[1].n).filter(([,e])=>e.n-e.w>e.w).slice(0,3);
+    const rec = (title, f, low, fmt) => { const c = rs.filter(r=>r.s).map(r=>({r, v:f(r.s)})).filter(e=>numOk(e.v)).sort((a,b)=>low?a.v-b.v:b.v-a.v)[0];
+      if(!c) return `<tr><td class="lbl">${title}</td><td class="n">–</td><td class="muted small">no replays</td></tr>`;
+      const mid = c.r.x.g.mid, v = fmt(c.v);
+      return `<tr><td class="lbl">${title}</td><td class="n">${live_&&mid?`<button class="smv" data-act="gstats" data-mid="${esc(mid)}" aria-label="${esc(title)} ${esc(String(v))} as ${esc(civ)}, open game stats">${v}</button>`:`<b>${v}</b>`}</td><td><a href="javascript:void 0" data-act="tplayer" data-v="${c.r.id}" class="sxp">${pnm(c.r.id)}</a></td></tr>`; };
+    const op = tally(rs, r=>r.s&&r.s.opening), opn = op.reduce((a,[,e])=>a+e.n,0), top = op.sort((a,b)=>b[1].n-a[1].n || b[1].w-a[1].w)[0];
+    const st = [['Picks', n], ['W–L', `${w}–${n-w}`], ['Win %', pct(w,n)], ['Avg Feudal', sxVal(o,MET[3])], ['Avg Castle', sxVal(o,MET[4])], ['Avg eAPM', sxVal(o,MET[0])], ['Avg game', mmss(L.avg)]];
+    const tbl = (h, rows, f) => rows.length ? `<table class="smt"><tr><th>${h}</th><th class="n">Picks</th><th class="n">W–L</th><th class="n">Win %</th></tr>${rows.map(([k,e])=>`<tr><td>${f(k)}</td><td class="n">${e.n}</td><td class="n">${wl(e)}</td><td class="n">${pct(e.w,e.n)}</td></tr>`).join('')}</table>` : '<div class="muted small">–</div>';
+    const mu = (rows) => rows.length ? `<div class="smmu">${rows.map(([c,e])=>`<b>${esc(c)}</b> <i>${wl(e)}</i>`).join('<em aria-hidden="true"> · </em>')}</div>` : '<div class="smmu muted">–</div>';
+    return `<section class="card smap sciv" aria-label="${esc(civ)}"><div class="smaph"><h3>${esc(civ)}</h3><span>${pct(w,n)} win rate</span></div>
+      <div class="smst">${st.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('')}</div>
+      <div class="smcols"><div><h4>Maps</h4>${tbl('Map', maps, esc)}<h4>Players</h4>${tbl('Player', pls, id=>state.players[id]?`<a href="javascript:void 0" data-act="tplayer" data-v="${esc(id)}" class="sxp">${pnm(id)}</a>`:esc(id))}</div>
+        <div><h4>Records as ${esc(civ)}</h4><table class="smt smrec nosorttab">${rec('Fastest Feudal', s=>tsec(s.feudal), 1, mmss)}${rec('Fastest Castle', s=>tsec(s.castle), 1, mmss)}${rec('Highest eAPM', s=>s.eapm, 0, v=>Math.round(v))}</table>
+          <div class="smfoot"><div><span>Best against</span>${mu(best)}</div><div><span>Worst against</span>${mu(worst)}</div>${top?`<div><span>Most common opening</span><b>${esc(top[0])}</b> <i>${pct(top[1].n,opn)} of picks · wins ${pct(top[1].w,top[1].n)}</i></div>`:''}</div></div></div>
+      ${(ui.scivs||[]).length===1 && ui.scivs[0]===civ ? '' : `<div class="smgo"><button class="sm" data-act="scivonly" data-v="${esc(civ)}">Show only this civ ›</button></div>`}</section>`; };
+  return `<div class="smaps">${show.map(card).join('')}</div>${all ? '' : `<div class="sxmore"><button class="sm" data-act="scall">Show all ${civs.length} civs</button></div>`}`;
 }
 /* ---------- Build comparison (Jacob, 26 Nov): how groups of players play an age span, side by side ----------
    Groups: flanks of each division, pockets of each division, flank v pocket, or division v division.
