@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-y5wj2aza+LDxuS+7oLiQ3qcrQSlGX/XSxrcw3xunDZk=' 'sha256-49961xgtOBgtIeioJeqdtRU5guuc2rmFBVVA2Z434ig=' https://www.gstatic.com https://gc.zgo.at; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-y5wj2aza+LDxuS+7oLiQ3qcrQSlGX/XSxrcw3xunDZk=' 'sha256-cq/6c8peG1o4peN4ARpj/va+wFiUSPYUAmtKGTanCH4=' https://www.gstatic.com https://gc.zgo.at; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tourney Tracker</title>
@@ -578,6 +578,11 @@ h2,h3{font-family:var(--head)}
 @media (prefers-reduced-motion:reduce){.qbadge{animation:none}}
 #pendcard h3 .qbadge{animation:none}
 .warn{color:#e8a33a}
+.qnth{display:inline-block;font-weight:800;font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;padding:0 6px;margin-right:2px;border-radius:8px;background:var(--accent-fill,var(--accent));color:var(--accent-ink)}
+.qnth-x{background:#e8a33a;color:#1b1b1b}
+.qgame.isshort .qbx{border-color:#e8a33a;border-style:dashed}
+.qshort,.qclosed{background:color-mix(in srgb,#e8a33a 12%,transparent)}
+.shorttag{display:inline-block;font-size:.7rem;font-weight:700;padding:1px 6px;border-radius:8px;border:1px dashed #e8a33a;color:#e8a33a;vertical-align:middle}
 .autotag{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:1px 6px;border-radius:8px;border:1px solid var(--accent);color:var(--accent);vertical-align:middle}
 /* sortable tables */
 .tour th.sortable{cursor:pointer;user-select:none;white-space:nowrap}
@@ -1409,7 +1414,7 @@ function gameRow(S, m, i, sd){
   const civs = `<details class="civd" data-k="${key}"><summary class="small muted">civs</summary><div class="civs">${members.map(p=>{ const c = (g.civs||{})[p]||''; const over = lim && c && (uses[p+'|'+c]||0) > lim;
       return `<label>${pnm(p)} <select class="${over?'over':''}" title="${over?'Over the civ limit':''}" data-act="gciv" data-s="${S.id}" data-m="${m.id}" data-i="${i}" data-p="${p}"><option value="">–</option>${CIVS.map(x=>`<option ${x===c?'selected':''}>${x}</option>`).join('')}</select></label>`; }).join('')}</div></details>`;
   const pk = tbOf(S).includes('nw') && S.type!=='elim' && S.type!=='spoon' ? `<select title="Who picked this map" data-act="gpick" data-s="${S.id}" data-m="${m.id}" data-i="${i}">${[['','map pick…'],['n','Neutral'],['a',sideName(sd[0])+' pick'],['b',sideName(sd[1])+' pick']].map(([v,n])=>`<option value="${v}" ${pickOf(S,g,i)===v?'selected':''}>${esc(n)}</option>`).join('')}</select>` : '';
-  return `<div class="game"><span class="gn">G${i+1}</span>${mapSel}${pk}${btn(0)}${btn(1)}${(g.w===0||g.w===1)?`<button class="sm" title="Clear this game" data-act="gclear" data-s="${S.id}" data-m="${m.id}" data-i="${i}">✕</button>`:''}${statsBtn(g)}</div>${civs}`;
+  return `<div class="game"><span class="gn">G${i+1}</span>${mapSel}${pk}${btn(0)}${btn(1)}${(g.w===0||g.w===1)?`<button class="sm" title="Remove this game" aria-label="Remove this game" data-act="gclear" data-s="${S.id}" data-m="${m.id}" data-i="${i}">✕</button>`:''}${statsBtn(g)}</div>${civs}`;
 }
 
 /* ---------- Standings ---------- */
@@ -1777,7 +1782,7 @@ async function act(el, ev){
     case 'gwin': { const [S,m] = curMatch(d.s,d.m); lockIfNeeded(S); const i = +d.i, v = +d.v; m.games[i] = m.games[i]||{}; m.games[i].w = m.games[i].w===v ? null : v; delete m.games[i].adm; delete m.games[i].note;
       const bo = matchBo(S,m); if(winnerOf(S,m)!=null && !(S.playAll && !m.bo)) m.games = m.games.slice(0, Math.max(i+1, m.games.findIndex((g,j)=>{ const s=[0,0]; m.games.slice(0,j+1).forEach(x=>{ if(x&&(x.w===0||x.w===1)) s[x.w]++; }); return s[0]>=need(bo)||s[1]>=need(bo); })+1));
       break; }
-    case 'gclear': { const [S,m] = curMatch(d.s,d.m); m.games.splice(+d.i); break; }
+    case 'gclear': { const [S,m] = curMatch(d.s,d.m); if(!await gameClear(S,m,+d.i)) return; break; }
     case 'gmap': { const [S,m] = curMatch(d.s,d.m); const i = +d.i; m.games[i] = m.games[i]||{}; m.games[i].map = el.value; break; }
     case 'rmap': { const [S,m] = curMatch(d.s,d.m); const i = +d.i; const used = m.games.filter((g,j)=>j!==i && g && g.map).map(g=>g.map); const pool = S.maps.filter(x=>!used.includes(x)); const pick = (pool.length?pool:S.maps)[Math.floor(Math.random()*(pool.length||S.maps.length))]; m.games[i] = m.games[i]||{}; m.games[i].map = pick; toast(pick); break; }
     case 'gciv': { const [S,m] = curMatch(d.s,d.m); const i = +d.i; m.games[i] = m.games[i]||{}; m.games[i].civs = m.games[i].civs||{}; m.games[i].civs[d.p] = el.value; break; }
@@ -1793,6 +1798,7 @@ async function act(el, ev){
     case 'pjoin': if(!await pendJoinInto(d.mid)) return; break;
     case 'pskip': try{ await pendSet(d.mid, {status:'ignored'}); toast('Left out'); }catch(e){ await say('Could not update: '+(e.code||e.message)); } return;
     case 'reparse': if(!t || !await askYes('Re-parse every replay in this tournament? The game finder downloads each confirmed game’s replay again and updates its stats with the newest parser. It takes a few runs (about 10 minutes each). Results don’t change, only the stats.')) return; t.reparse = String(Date.now()); toast('Re-parse asked: the next game finder run starts it'); break;
+    case 'pback': await pendBack(); return;
     case 'precheck': try{ await pendSet(d.mid, {recheck:true}); toast('Re-check asked: the next game finder run fetches it again'); }catch(e){ await say('Could not update: '+(e.code||e.message)); } return;
     case 'restore': { const list = (await idbGet(BKEY))||[]; const b = list[+d.i]; if(!b || !await askYes(`Restore the backup from ${new Date(b.t).toLocaleString()}? What's here now is backed up first.`)) return; await addBackup(JSON.stringify(state),'before restore'); state = JSON.parse(b.json); toast('Restored'); break; }
     default: return;
@@ -2315,9 +2321,9 @@ function pendSides(g){ const by = {}; (g.players||[]).forEach(p=>{ (by[p.team] =
 /* open fixtures this game can belong to; flip = the game's first side is the fixture's second.
    Each side must be at least half players of its fixture side (and none from the other one). Anyone else on a side is a
    fill-in: fill = [{p: detected player, s: fixture side they played for}]. Exact fits (no fill-ins) come first. */
-function pendFits(g, t){ const ps = pendSides(g); if(!ps) return [];
+function pendFits(g, t, closed){ const ps = pendSides(g); if(!ps) return [];
   const out = [];
-  t.stages.forEach(S=>S.matches.forEach(m=>{ const sd = sidesOf(S,m,t); if(!sd[0]||!sd[1]||!sd[0].length||!sd[1].length || winnerOf(S,m,sd)!=null) return;
+  t.stages.forEach(S=>S.matches.forEach(m=>{ const sd = sidesOf(S,m,t); if(!sd[0]||!sd[1]||!sd[0].length||!sd[1].length || (winnerOf(S,m,sd)!=null) !== !!closed) return;
     const mem = sd.map(side=>side.flatMap(k=>entMembers(k,t)));
     const fit = (a,b)=>{ const fill = [];
       for(const [j,x] of [[0,a],[1,b]]){ const side = ps[j], y = 1-x, on = side.filter(p=>p.id && mem[x].includes(p.id));
@@ -2326,6 +2332,15 @@ function pendFits(g, t){ const ps = pendSides(g); if(!ps) return [];
       return fill; };
     let f = fit(0,1); if(f) out.push({S,m,flip:false,fill:f}); else if((f = fit(1,0))) out.push({S,m,flip:true,fill:f}); }));
   return out.sort((a,b)=>a.fill.length-b.fill.length); }
+/* finished fixtures these players would fit (why "no open fixture") */
+const pendClosed = (g, t) => pendFits(g, t, true);
+/* a game this short is almost always a restart or a dropped start, not a map of the series (8 Dec: a 0:37 restart closed a Bo5) */
+const SHORT_S = 300;
+const isShort = (len, g) => { const s = tsec(len); return s!=null && s<SHORT_S && !(g && (g.rsMs!=null || (g.parts||[]).length || (g.restore||{}).ms!=null)); };
+/* queued games of the same fixture that were played earlier than g */
+function pendEarlier(g, list, t, f){ const st = g.started||0;
+  return list.filter(x=>String(x.matchId)!==String(g.matchId) && (x.started||0) < st && !isShort(x.gameTime, x) && pendFits(x,t).some(y=>y.S.id===f.S.id && y.m.id===f.m.id)); }
+const pendWhen = x => x.started ? new Date(x.started*1000).toLocaleString(undefined,{weekday:'short',hour:'numeric',minute:'2-digit'}) : '';
 /* who a fill-in is: their team in this tournament, or not in it at all */
 function fillWho(p, t){ const tm = p.id && state.players[p.id] && (t.teams||[]).find(x=>(x.members||[]).includes(p.id));
   return p.id && state.players[p.id] ? (tm ? 'from '+tm.name : 'not on a team') : 'not in this tournament'; }
@@ -2350,38 +2365,63 @@ function reparseCtl(t){
     : `Working: ${(r.done||[]).length} of ${r.total||'?'} games so far.`;
   return `<div class="card reparse" id="reparse"><h3>Replay stats</h3><p class="small muted">Download every confirmed game's replay again and work its stats out with the newest version of the parser (for example after a stats fix). Results don't change. It runs over the next few game finder runs (about 10 minutes each).</p><p><button type="button" class="pri" data-act="reparse">Re-parse all replays</button></p>${st?`<p class="small" role="status">${esc(st)}</p>`:''}</div>`;
 }
+/* ✕ on a game in a fixture: remove just that map (later maps move up) and, in live mode, send it back to Confirm games
+   (before 9 Dec, ✕ cleared that map and every later one, and the game finder never queued them again) */
+async function gameClear(S, m, i){ const g = m.games[i]; if(!g) return false;
+  const mids = LIVE && g.mid ? [...new Set(rsPartsOf(g).map(String))] : [];
+  if(mids.length && !await askYes(`Remove map ${i+1}${g.map?' ('+g.map+')':''} from this series? It goes back to Confirm games, where you can confirm it again or leave it out.`)) return false;
+  m.games.splice(i, 1);
+  if(mids.length){ try{ for(const x of mids) await pendSet(x, {status:'new', fixture:null, noauto:true}); toast('Removed: back in Confirm games'); }
+    catch(e){ toast('Removed from the series (it could not go back to Confirm games: '+(e.code||e.message)+')'); } }
+  return true; }
+/* "Bring back a game": a game confirmed and then cleared before 9 Dec, or left out by mistake, back into Confirm games */
+async function pendBack(){ const el = document.getElementById('pback-id'), mid = String(el && el.value || '').replace(/[^0-9]/g,''), t = T();
+  if(!mid){ await say('Type the game number (the digits after "Game #").'); return false; }
+  const inFx = rsFixGames(t).find(f=>rsPartsOf(f.g).map(String).includes(mid));
+  if(inFx){ await say(`Game #${mid} is already counted: ${inFx.S.name}, ${matchLabel(inFx.S,inFx.m)}, map ${inFx.i+1}. To change it, remove it there with ✕.`); return false; }
+  if(live.pend.some(x=>String(x.matchId)===mid)){ await say(`Game #${mid} is already waiting in Confirm games.`); return false; }
+  try{ await pendSet(mid, {status:'new', fixture:null, noauto:true}); toast('Game #'+mid+' is back in Confirm games'); }
+  catch(e){ await say(e.code==='not-found' ? `The game finder never found Game #${mid} for this tournament, so there's nothing to bring back. Check the number, or ask Re-check on a queued game.` : 'Could not bring it back: '+(e.code||e.message)); return false; }
+  return false; }
+const pendBackCtl = () => LIVE && live.admin && T() ? `<details class="pback small edit-only"><summary>Bring back a game</summary><div class="row" style="margin-top:6px;gap:6px;align-items:center"><label for="pback-id">Game #</label><input id="pback-id" inputmode="numeric" autocomplete="off" placeholder="e.g. 526151459" style="width:12em"><button class="sm" data-act="pback">Bring back</button></div><div class="muted" style="margin-top:4px">For a game that was confirmed and then cleared, or left out by mistake. It shows up in Confirm games again.</div></details>` : '';
 function pendCard(){
-  const list = pendHere(), t = T(); if(!list.length) return detLine();
+  const list = pendHere(), t = T(); if(!list.length) return detLine() + pendBackCtl();
   const pname = p => p.id&&state.players[p.id] ? pnm(p.id) : `${esc(p.name||'?')} <i class="muted small">(not in this tournament)</i>`;
   let fillNow = [];   // fill-ins of the game being drawn (for its best fit), tagged in its rows
   /* one detected game drawn like a fixture box: a row per side, W/L in the score cell */
   const qrow = (ps, res) => { const one = ps.length===1 && ps[0].id && state.players[ps[0].id] ? ps[0].id : null, ph = one ? entPhoto(one) : '';
     return `<div class="bxr ${res}"><span class="bxn">${ph?`<img src="${esc(ph)}" alt="">`:''}<span>${ps.map(p=>`${pname(p)}${fillNow.some(f=>f.p===p)?' <span class="filltag">fill-in</span>':''}${p.civ?` <span class="qciv">${esc(p.civ)}</span>`:''}`).join(', ')}</span></span><span class="bxsc">${res==='won'?'W':res==='lost'?'L':'?'}</span></div>`; };
   const row1 = g=>{ const ps = pendSides(g), fits = pendFits(g,t), fill = fillNow = fits.length ? fits[0].fill : [], when = g.started ? new Date(g.started*1000).toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}) : '';
-    const w = ps ? ps.findIndex(s=>s.some(p=>p.won===true)) : -1, short = (tsec(g.gameTime)??999)<300;
-    const head = `<div class="bxl"><b>${esc(g.map||'?')}</b> · ${esc(when)}${g.gameTime?' · '+esc(g.gameTime)+' long':''} · Game #${esc(g.matchId)}${short?' · <b class="warn">very short: a restart?</b>':''}${g.stats?'':' · replay stats not in yet'}</div>`;
+    const w = ps ? ps.findIndex(s=>s.some(p=>p.won===true)) : -1, short = isShort(g.gameTime, g);
+    const f0 = fits[0], nth = f0 && !short ? (()=>{ const sc = score(f0.m); return sc[0]+sc[1] + pendEarlier(g, list, t, f0).length + 1; })() : 0;
+    const head = `<div class="bxl">${nth?`<span class="qnth">Map ${nth}</span> `:short?`<span class="qnth qnth-x">Restart?</span> `:''}<b>${esc(g.map||'?')}</b> · ${esc(when)}${g.gameTime?' · '+esc(g.gameTime)+' long':''} · Game #${esc(g.matchId)}${g.stats?'':' · replay stats not in yet'}</div>`;
+    const sline = short ? `<div class="bxl qshort" role="note"><b>Probably not a real game:</b> only ${esc(g.gameTime)} long, so most likely a restart or a dropped start. Usually you leave it out with "Not a tourney game". Confirmed, it counts as a full map.</div>` : '';
+    const closed = !fits.length && ps ? pendClosed(g, t) : [];
+    const cline = closed.length ? closed.map(c=>{ const sd = sidesOf(c.S,c.m,t), sc = score(c.m), sh = (c.m.games||[]).map((x,i)=>({x,i})).filter(o=>o.x && (o.x.w===0||o.x.w===1) && isShort(o.x.len, o.x));
+        return `<div class="bxl qclosed"><b class="warn">Series already finished:</b> ${esc(sideName(sd[0]))} v ${esc(sideName(sd[1]))} (${esc(c.S.name)}: ${esc(matchLabel(c.S,c.m))}) reads ${sc[0]}–${sc[1]}, so nothing more can go in.${sh.length?` It includes ${sh.map(o=>`map ${o.i+1}, ${esc(o.x.map||'?')}, only ${esc(o.x.len)} long${o.x.mid?' (Game #'+esc(o.x.mid)+')':''}`).join('; ')}: probably a restart.`:''} If a game there shouldn't count, remove it in Fixtures with ✕, then confirm this one.</div>`; }).join('') : '';
     const body = !ps ? `<div class="bxr"><span class="bxn muted">Not a two-sided game.</span></div>` : qrow(ps[0], w<0?'':w===0?'won':'lost') + qrow(ps[1], w<0?'':w===1?'won':'lost');
     const fsd = fits.length ? sidesOf(fits[0].S, fits[0].m, t) : null, pr = rsPair(g, list, t), r = g.restore||{}, at = r.ms>0 ? ' at '+mmss(r.ms/1000) : '';
     const gl = x => `Game #${esc(x.matchId)} (${esc(x.gameTime ? x.gameTime+' long' : x.finished && x.started ? 'about '+Math.max(1,Math.round((x.finished-x.started)/60))+' min real time' : '? long')}, ${esc(x.started?new Date(x.started*1000).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):'')})`;
     const fxl = f => `${esc(f.S.name)}: ${esc(matchLabel(f.S,f.m))} map ${f.i+1}`;
     const pos = r.ms==null && rsMaybe(g, pr), lead = r.ms!=null ? 'Restored game' : pos ? 'Possible restore' : 'Same players and map as an earlier game';
-    const why = r.ms!=null ? ` (loaded from a save${at})` : pos ? `: no replay to check, but it started ${pos.gap!=null?pos.gap+' min after the earlier part ended':'soon after the earlier part'}${pos.civs?' with every player on the same civ':''}` : ': a restart, or a game restored from a save?';
+    const why = r.ms!=null ? ` (loaded from a save${at})` : pos ? `: no replay to check, but it started ${pos.gap!=null?pos.gap+' min after the earlier part ended':'soon after the earlier part'}${pos.civs?' with every player on the same civ':''}` : ': a restart, or a game restored from a save';
     const rline = pr.prev ? `<div class="bxl qrs"><b>${lead}</b>${why}. ${pr.prev.q?`Earlier part: ${gl(pr.prev.q)}.`:`Earlier part is already in ${fxl(pr.prev.fx)}.`} Joined, they count as one game: the result from this ${g.stats?'replay':'game'} and the stats from ${g.stats?'both':'the earlier part'}.</div>`
       : pr.next ? `<div class="bxl qrs"><b>Played again</b> with the same players and map${pr.next.q?` as ${gl(pr.next.q)}${(pr.next.q.restore||{}).ms!=null?', restored from a save':''}`:` and already confirmed in ${fxl(pr.next.fx)}`}. ${pr.next.q?`If it dropped and was restored, confirm Game #${esc(pr.next.q.matchId)} with "Join" ticked and this part goes with it.`:'If it dropped and was restored, join this part into that game.'}</div>` : '';
     const join = pr.prev ? `<label class="small qjoin"><input type="checkbox" id="pj-${esc(g.matchId)}"${r.ms!=null||(pos&&pos.civs)?' checked':''}> Join with ${pr.prev.q?'Game #'+esc(pr.prev.q.matchId):'that game'} as one game</label>` : '';
-    const fline = fill.length ? `<div class="bxl qfill"><b class="warn">Not on the team:</b> ${fill.map(f=>`${esc(f.p.name||'?')} (${esc(fillWho(f.p,t))}) played for ${esc(sideName(fsd[f.s]))}`).join('; ')}. Confirm it as a game with a fill-in, or leave it out. The result counts for the team and the fill-in's stats count for them${fill.some(f=>!(f.p.id&&state.players[f.p.id]))?'; anyone not in the tournament is added to Players as a fill-in':''}.</div>` : '';
-    const fxPrev = pr.prev && pr.prev.fx, pick = fxPrev ? `${join} <button class="pri sm" data-act="pconf" data-mid="${esc(g.matchId)}">Confirm</button>` : fits.length ? `${join} <select id="pf-${esc(g.matchId)}">${fits.map(f=>`<option value="${f.S.id}|${f.m.id}|${f.flip?1:0}">${esc(f.S.name)}: ${esc(sideName(sidesOf(f.S,f.m,t)[0]))} v ${esc(sideName(sidesOf(f.S,f.m,t)[1]))}</option>`).join('')}</select>
-        ${ps && w<0 ? `<select id="pw-${esc(g.matchId)}"><option value="">who won?…</option><option value="0">${esc(ps[0].map(p=>p.name).join(', '))}</option><option value="1">${esc(ps[1].map(p=>p.name).join(', '))}</option></select>` : ''}
-        <button class="pri sm" data-act="pconf" data-mid="${esc(g.matchId)}">${fill.length?'Confirm with fill-in':'Confirm'}</button>` : `<span class="small muted">No open fixture has these players on opposite sides.</span>`;
+    const fline0 = fill.length ? `<div class="bxl qfill"><b class="warn">Not on the team:</b> ${fill.map(f=>`${esc(f.p.name||'?')} (${esc(fillWho(f.p,t))}) played for ${esc(sideName(fsd[f.s]))}`).join('; ')}. Confirm it as a game with a fill-in, or leave it out. The result counts for the team and the fill-in's stats count for them${fill.some(f=>!(f.p.id&&state.players[f.p.id]))?'; anyone not in the tournament is added to Players as a fill-in':''}.</div>` : '';
+    const fline = sline + cline + fline0;
+    const fxPrev = pr.prev && pr.prev.fx, pick = fxPrev ? `${join} <button class="pri sm" data-act="pconf" data-mid="${esc(g.matchId)}">Confirm</button>` : fits.length ? `${join} <select id="pf-${esc(g.matchId)}" aria-label="Fixture for Game #${esc(g.matchId)}">${fits.map(f=>`<option value="${f.S.id}|${f.m.id}|${f.flip?1:0}">${esc(f.S.name)}: ${esc(sideName(sidesOf(f.S,f.m,t)[0]))} v ${esc(sideName(sidesOf(f.S,f.m,t)[1]))}</option>`).join('')}</select>
+        ${ps && w<0 ? `<select id="pw-${esc(g.matchId)}" aria-label="Who won Game #${esc(g.matchId)}"><option value="">who won?…</option><option value="0">${esc(ps[0].map(p=>p.name).join(', '))}</option><option value="1">${esc(ps[1].map(p=>p.name).join(', '))}</option></select>` : ''}
+        <button class="${short?'':'pri '}sm" data-act="pconf" data-mid="${esc(g.matchId)}">${fill.length?'Confirm with fill-in':'Confirm'}${short?' anyway':''}</button>` : `<span class="small muted">${closed.length?'Its series is already finished (see above).':'No open fixture has these players on opposite sides.'}</span>`;
     const into = pr.next && pr.next.fx ? ` <button class="sm" data-act="pjoin" data-mid="${esc(g.matchId)}">Join into ${fxl(pr.next.fx)}</button>` : '';
-    return `<div class="qgame"><div class="bx done qbx">${head}${body}${rline}${fline}</div><div class="row qact">${pick}${into} <button class="sm" data-act="pskip" data-mid="${esc(g.matchId)}">Not a tourney game</button> ${g.recheck?`<span class="small muted">Re-check asked: the next game finder run fetches it again.</span>`:`<button class="sm" data-act="precheck" data-mid="${esc(g.matchId)}" title="Fetch this game and its replay again on the next game finder run (fixes a wrong map name or missing stats)">Re-check</button>`}</div></div>`; };
+    return `<div class="qgame${short?' isshort':''}"><div class="bx done qbx">${head}${body}${rline}${fline}</div><div class="row qact">${pick}${into} <button class="${short?'pri ':''}sm" data-act="pskip" data-mid="${esc(g.matchId)}">Not a tourney game${short?' (restart)':''}</button> ${g.recheck?`<span class="small muted">Re-check asked: the next game finder run fetches it again.</span>`:`<button class="sm" data-act="precheck" data-mid="${esc(g.matchId)}" title="Fetch this game and its replay again on the next game finder run (fixes a wrong map name or missing stats)">Re-check</button>`}</div></div>`; };
   /* games that could belong to the same fixture are listed together, so a restart or an extra game stands out */
   const groups = new Map(); list.forEach(g=>{ const f = pendFits(g,t), k = f.length===1 ? f[0].S.id+'|'+f[0].m.id : f.length ? 'many' : 'none'; if(!groups.has(k)) groups.set(k, {f:f[0], gs:[]}); groups.get(k).gs.push(g); });
   const rows = [...groups.entries()].map(([k,{f,gs}])=>{
     if(gs.length<2 || !f) return gs.map(row1).join('');
     const sd = sidesOf(f.S,f.m,t), bo = matchBo(f.S,f.m), sc = score(f.m), left = f.S.playAll ? bo-(sc[0]+sc[1]) : Math.max(0, need(bo)*2-1-(sc[0]+sc[1]));
     return `<div class="pgroup"><div class="pgh"><b>${esc(sideName(sd[0]))} v ${esc(sideName(sd[1]))}</b> <span class="small muted">${esc(f.S.name)} · ${gs.length} possible games · ${f.S.playAll?'play all '+bo:'best of '+bo}, ${sc[0]}–${sc[1]} so far${gs.length>left?` · <b class="warn">more games than maps left (${left}): check for restarts</b>`:''}</span></div>${gs.map(row1).join('')}</div>`; }).join('');
-  return detLine() + `<div class="card edit-only" id="pendcard"><h3>Confirm games <span class="qbadge">${list.length}</span></h3><div class="small muted" style="margin-bottom:8px">Found automatically, oldest first. ${t.autoConfirm?'Clear games are confirmed automatically; these ones need you.':'A game only counts once you confirm it.'}</div>${rows}</div>`;
+  return detLine() + `<div class="card edit-only" id="pendcard"><h3>Confirm games <span class="qbadge">${list.length}</span></h3><div class="small muted" style="margin-bottom:8px">Found automatically, in the order they were played. Confirm them in that order: a series closes as soon as one side has enough wins. ${t.autoConfirm?'Clear games are confirmed automatically; these ones need you.':'A game only counts once you confirm it.'}</div>${rows}${pendBackCtl()}</div>`;
 }
 async function pendSet(mid, patch){ const {fs, d} = live.fb; await fs.updateDoc(fs.doc(d,'tournaments',live.tid,'pending',String(mid)), Object.assign({by:live.user.uid, at:fs.serverTimestamp()}, patch)); }
 async function pendConfirm(mid){
@@ -2392,6 +2432,8 @@ async function pendConfirm(mid){
   const fit = pendFits(g, T()).find(f=>f.S.id===S.id && f.m.id===m.id && f.flip===flip), fill = fit ? fit.fill : [];
   let w = ps.findIndex(s=>s.some(p=>p.won===true));
   if(w<0){ const ws = document.getElementById('pw-'+mid); if(!ws || ws.value===''){ await say('Pick who won first.'); return false; } w = +ws.value; }
+  if(!jq && !jf && isShort(g.gameTime, g) && !await askYes(`Game #${g.matchId} was only ${g.gameTime} long, so it's most likely a restart. Count it as a map of the series anyway?`)) return false;
+  if(!jq && !jf){ const e = pendEarlier(g, pendHere(), T(), {S, m}); if(e.length && !await askYes(`${e.length===1?'A game':e.length+' games'} against the same players played earlier (${e.map(x=>`${x.map||'?'}, ${pendWhen(x)}`).join('; ')}) ${e.length===1?'is':'are'} still waiting above. Confirming in the order they were played keeps the series right, and a series closes as soon as one side has enough wins. Confirm this one first anyway?`)) return false; }
   lockIfNeeded(S);
   const game = {w: flip ? 1-w : w, map: poolMap(S, g.map), civs:{}, mid:String(g.matchId)}; if(g.gameTime) game.len = g.gameTime;
   /* a fill-in from outside the tournament is added as a player (found again by profile ID next time), so their stats count;
@@ -2417,7 +2459,8 @@ async function pendConfirm(mid){
 }
 /* replay stats pop-up for one game */
 const fillTag = g => g && g.fill && g.fill.length ? ` <span class="filltag" title="${esc('Played with a fill-in: '+g.fill.map(f=>f.n).join(', '))}">fill-in</span>` : '';
-const statsBtn = g => (typeof admTag==='function' ? admTag(g) : '') + fillTag(g) + rsTag(g) + (LIVE && !VIEW && g && g.auto ? ` <span class="autotag" title="Confirmed automatically by the game finder. If it's wrong, remove it with ✕.">auto</span>` : '') + (LIVE && g && g.mid ? ` <button class="gsbtn2" data-act="gstats" data-mid="${esc(g.mid)}">Game stats ›</button>` : '');
+const shortTag = g => LIVE && !VIEW && g && (g.w===0||g.w===1) && isShort(g.len, g) ? ` <span class="shorttag" title="Only ${esc(g.len)} long: probably a restart. If it shouldn't count, remove it with ✕.">${esc(g.len)} · restart?</span>` : '';
+const statsBtn = g => (typeof admTag==='function' ? admTag(g) : '') + fillTag(g) + rsTag(g) + shortTag(g) + (LIVE && !VIEW && g && g.auto ? ` <span class="autotag" title="Confirmed automatically by the game finder. If it's wrong, remove it with ✕.">auto</span>` : '') + (LIVE && g && g.mid ? ` <button class="gsbtn2" data-act="gstats" data-mid="${esc(g.mid)}">Game stats ›</button>` : '');
 /* averages from the headline numbers saved with each confirmed game */
 function replayAvg(pid, t){ let n = 0, e = 0, f = 0, fn = 0; const sec = v => { const m = /^(\d+):(\d\d)$/.exec(v||''); return m ? +m[1]*60 + +m[2] : null; };
   allMatches(t).forEach(({m})=>(m.games||[]).forEach(g=>{ const s = g && g.st && g.st[pid]; if(!s) return; if(s.eapm!=null){ n++; e += s.eapm; } const x = sec(s.feudal); if(x!=null){ fn++; f += x; } }));
