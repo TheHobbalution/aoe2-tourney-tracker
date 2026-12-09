@@ -443,6 +443,8 @@ def auto_confirm(db, site_ref, tour_id, mid):
         pd = pref.get(transaction=tx).to_dict() or {}
         if pd.get("status") != "new":
             return "already handled"
+        if pd.get("noauto"):
+            return "an organiser removed it once, so it waits for them"
         data = snap.to_dict() or {}
         state = json.loads(data.get("state") or "{}")
         t = next((x for x in state.get("tours") or [] if x.get("id") == tour_id), None)
